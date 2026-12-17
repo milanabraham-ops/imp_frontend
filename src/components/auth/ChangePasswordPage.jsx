@@ -7,7 +7,7 @@ import PasswordField from './PasswordField'
 import logoDark from '../../assets/voicestack-logo-dark.svg'
 import './auth.css'
 
-// Mirrors Backend/src/utils/passwordPolicy.js — kept in sync manually since the two apps don't
+// Mirrors Backend/src/utils/passwordPolicy.js, kept in sync manually since the two apps don't
 // share code. Client-side check is just for instant feedback; the server enforces this too.
 function passwordPolicyError(password) {
   if (!password || password.length < 8) return 'New password must be at least 8 characters'
@@ -18,7 +18,7 @@ function passwordPolicyError(password) {
   return null
 }
 
-// Forced gate — reached only when user.mustChangePassword is true (see ProtectedRoute/RequireRole).
+// Forced gate, reached only when user.mustChangePassword is true (see ProtectedRoute/RequireRole).
 // Once changed, the account behaves like any other and this page is unreachable again.
 export default function ChangePasswordPage() {
   const { user, loading, changePassword } = useAuth()
@@ -38,6 +38,10 @@ export default function ChangePasswordPage() {
     const policyError = passwordPolicyError(newPassword)
     if (policyError) {
       setError(policyError)
+      return
+    }
+    if (!confirmPassword) {
+      setError('Please confirm your new password')
       return
     }
     if (newPassword !== confirmPassword) {
@@ -90,7 +94,7 @@ export default function ChangePasswordPage() {
             <label>Confirm New Password</label>
             <PasswordField value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
           </div>
-          <button type="submit" className="auth-btn-primary" disabled={submitting}>
+          <button type="submit" className="auth-btn-primary" disabled={submitting || !currentPassword || !newPassword || !confirmPassword}>
             {submitting ? 'Saving…' : 'Change Password'}
           </button>
         </form>

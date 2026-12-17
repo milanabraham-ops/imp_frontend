@@ -16,7 +16,7 @@ function formatDateTime(value) {
   })
 }
 
-// Rough, good-enough device label from a raw User-Agent string — not a full UA parser, just
+// Rough, good-enough device label from a raw User-Agent string, not a full UA parser, just
 // enough to tell sessions apart at a glance ("Chrome on Windows" vs "Safari on iPhone") instead
 // of showing the raw string, which nobody reads.
 function describeDevice(ua) {
@@ -36,7 +36,7 @@ function describeDevice(ua) {
   return os ? `${browser} on ${os}` : browser
 }
 
-// Per-device session list — each device that's logged in gets its own Session document on the
+// Per-device session list. Each device that's logged in gets its own Session document on the
 // backend now (see backend models/Session.js) instead of one shared counter on the user that
 // invalidated every OTHER device the moment any one device's token rotated. Lets someone actually
 // see what's signed in and end just one of them (a lost/stolen device) without logging themselves

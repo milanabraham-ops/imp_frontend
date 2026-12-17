@@ -18,7 +18,7 @@ function wedgePath(cx, cy, r, startDeg, endDeg) {
   return `M ${cx},${cy} L ${p1.x},${p1.y} A ${r},${r} 0 ${largeArc} 1 ${p2.x},${p2.y} Z`
 }
 
-// Full part-to-whole pie — nominal CATEGORICAL breakdown (e.g. market mix), unlike the ordinal
+// Full part-to-whole pie, nominal CATEGORICAL breakdown (e.g. market mix), unlike the ordinal
 // donut used for the status funnel. One color per identity, fixed hue order, no natural order
 // to the slices themselves. Capped at ~6 segments per the dataviz skill; fold a longer tail into
 // "Other" at the call site rather than growing this past that.
@@ -31,7 +31,7 @@ export default function PieChart({ segments }) {
     return <div className="chart-empty">No data for this period.</div>
   }
 
-  // Wedges are drawn edge-to-edge with no gap between them — a single 100% segment renders as
+  // Wedges are drawn edge-to-edge with no gap between them. A single 100% segment renders as
   // a plain full circle (no arc math involved), and multiple segments meet exactly with no seam.
   const visible = segments.filter((s) => s.value > 0)
   const singleSegment = visible.length === 1

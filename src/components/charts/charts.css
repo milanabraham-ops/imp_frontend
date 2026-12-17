@@ -1,4 +1,4 @@
-/* Chart chrome — built on the app's existing tokens so charts inherit the light/dark theme
+/* Chart chrome, built on the app's existing tokens so charts inherit the light/dark theme
    automatically. Only the mark colors (categorical / ordinal) come from the validated
    dataviz palette in chartTheme.js, since those need CVD-safe fixed hues. */
 
@@ -47,7 +47,7 @@
   font-size: 13px;
 }
 
-/* Axis / grid — recessive hairlines, never dashed */
+/* Axis / grid: recessive hairlines, never dashed */
 .voicestack-form .chart-axis-line { stroke: var(--border2); stroke-width: 1; }
 .voicestack-form .chart-grid-line { stroke: var(--border); stroke-width: 1; }
 .voicestack-form .chart-tick-label { fill: var(--text3); font-size: 11px; }
@@ -98,5 +98,5 @@
 .voicestack-form .chart-tooltip-label { color: var(--text3); margin-top: 2px; }
 .voicestack-form .chart-tooltip-row { display: flex; align-items: center; gap: 6px; }
 
-/* Time range filter — reuses the app's scope-toggle look */
+/* Time range filter, reuses the app's scope-toggle look */
 .voicestack-form .range-filter { display: flex; gap: 4px; }

@@ -6,7 +6,7 @@ import { useNotifications } from '../../context/NotificationContext'
 import { isMine } from '../../lib/isMine'
 import { normalize, INTEGRATION_COLUMNS } from './pipelineHelpers'
 
-// Every mutation an integration ticket can trigger — take-over/reassign, the edit modal save, and
+// Every mutation an integration ticket can trigger: take-over/reassign, the edit modal save, and
 // the drag-drop rule for moving a card between stages. Shared by the Integrations overview and a
 // group's integration drill-in (IntegrationGroupDetail) so a ticket behaves identically wherever
 // it's shown, same split as Configuration's usePipelineActions.
@@ -20,7 +20,7 @@ export function useIntegrationActions({ submissions, setSubmissions, user, canAc
 
   const canDragIntegration = (card) => Boolean(card.integrationAgent) && isMine(card.integrationAgent, user?.name)
 
-  // Keeps the edit/view modal in sync with the background refresh poll — same reason
+  // Keeps the edit/view modal in sync with the background refresh poll, same reason
   // usePipelineActions does this for reviewTarget, since a background update (someone else's
   // comment, or a PMS/server-access edit made elsewhere) shouldn't leave a stale copy on screen.
   useEffect(() => {

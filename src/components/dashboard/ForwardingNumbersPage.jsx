@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { API_URL } from '../../context/AuthContext'
+import { useAuth, API_URL } from '../../context/AuthContext'
 import { apiFetch } from '../../lib/apiFetch'
 import { useTheme } from '../../context/ThemeContext'
+import { usePolling } from '../../hooks/usePolling'
 import Sidebar from '../common/Sidebar'
 import TopUserBar from '../common/TopUserBar'
 import CustomScrollbar from '../common/CustomScrollbar'
@@ -15,6 +16,7 @@ import '../form/form.css'
 // record everyone (POC included) can add to. A POC only ever sees their own accounts here (same
 // /submissions scoping Integrations uses); specialist/QA/admin see every account.
 export default function ForwardingNumbersPage() {
+  const { user } = useAuth()
   const { theme } = useTheme()
   const [submissions, setSubmissions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -25,10 +27,12 @@ export default function ForwardingNumbersPage() {
   const [selected, setSelected] = useState(() => new Set())
   const [exporting, setExporting] = useState(false)
 
+  const scopeQuery = user?.betaMode ? '?scope=beta' : ''
+
   const load = useCallback(async (isBackgroundRefresh) => {
     if (!isBackgroundRefresh) setLoading(true)
     try {
-      const res = await apiFetch(`${API_URL}/submissions`)
+      const res = await apiFetch(`${API_URL}/submissions${scopeQuery}`)
       if (!res.ok) throw new Error('Failed to load accounts')
       const body = await res.json()
       // Only accounts that actually need their numbers forwarded (see Step2PhoneHours' toggle) ,
@@ -41,13 +45,9 @@ export default function ForwardingNumbersPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [scopeQuery])
 
-  useEffect(() => {
-    load(false)
-    const interval = setInterval(() => load(true), 5000)
-    return () => clearInterval(interval)
-  }, [load])
+  usePolling(load, 5000, [load])
 
   const onChanged = (updated) => {
     setSubmissions((prev) => prev.map((s) => (s._id === updated._id ? updated : s)))

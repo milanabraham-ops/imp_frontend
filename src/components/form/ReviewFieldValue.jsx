@@ -1,6 +1,6 @@
 import { useAuth, API_URL } from '../../context/AuthContext'
 
-// Mirrors AudioUploadInput.jsx's own link logic exactly — Drive's link needs nothing extra;
+// Mirrors AudioUploadInput.jsx's own link logic exactly. Drive's link needs nothing extra;
 // the GridFS dev-fallback stream route requires auth, and <a href> can't send a header, so the
 // current access token rides along as a query param instead (see requireAuthStreaming.js).
 function fileHref(file, token) {
@@ -8,7 +8,7 @@ function fileHref(file, token) {
 }
 
 // Shared by every place a submission's fields are displayed read-only (Step9Review, the
-// Dashboard/Specialist/QA "View Details" modal, QA's review modal) — reviewSections.js stays
+// Dashboard/Specialist/QA "View Details" modal, QA's review modal). reviewSections.js stays
 // plain JS and returns { text, file } for an audio field that has an actual uploaded file
 // attached, instead of a plain string; this is the one place that turns that into a real link,
 // so all three views get it identically rather than three separate copies of the same logic.

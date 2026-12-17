@@ -138,9 +138,21 @@ export default function StatsOverview() {
           ) : data.role === 'poc' ? (
             <PocStats data={data} theme={theme} drilldown={drilldown} statusDrilldown={statusDrilldown} />
           ) : data.role === 'specialist' ? (
-            <PersonStats data={data} mineKey="configured" mineWord="configured" drilldown={drilldown} />
-          ) : data.role === 'qa' ? (
-            <PersonStats data={data} mineKey="reviewed" mineWord="reviewed" drilldown={drilldown} />
+            <>
+              <PersonStats data={data} mineKey="configured" mineWord="configured" drilldown={drilldown} />
+              {data.qa && (
+                <>
+                  {/* QA is done by a specialist (merged role, no separate dedicated QA account
+                      type). Their review stats are nested under data.qa (see statsController's
+                      buildQaStats), shown as its own section below the configuring stats above
+                      rather than replacing them. */}
+                  <div className="chart-card-header" style={{ marginTop: '2.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
+                    <h3>As QA reviewer</h3>
+                  </div>
+                  <PersonStats data={data.qa} mineKey="reviewed" mineWord="reviewed" drilldown={drilldown} />
+                </>
+              )}
+            </>
           ) : (
             <AdminStats data={data} theme={theme} drilldown={drilldown} statusDrilldown={statusDrilldown} />
           )}

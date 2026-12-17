@@ -1,4 +1,4 @@
-// Validated categorical palette (see dataviz skill) — 8 hues in a fixed, CVD-safe order.
+// Validated categorical palette (see dataviz skill): 8 hues in a fixed, CVD-safe order.
 // Only the first 3 slots are used for all-pairs forms (radar) where every series can sit
 // next to every other; bar charts here are single-series so they use the app's own accent.
 export const CATEGORICAL = {

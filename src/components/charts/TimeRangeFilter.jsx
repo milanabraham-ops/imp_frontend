@@ -1,13 +1,13 @@
 import { RANGE_OPTIONS } from './chartTheme'
 
-// One filter row, above everything it scopes — every stat/chart on the page re-renders
+// One filter row, above everything it scopes. Every stat/chart on the page re-renders
 // against the same range so the numbers always agree (see dataviz skill: interaction.md).
 //
 // `value` is the active named range ('week'/'month'/'quarter'/'year'/'all') or 'custom'.
 // `customStart`/`customEnd` are the YYYY-MM-DD strings for the two date inputs, only shown
 // (and only meaningful) once 'custom' is selected. `onChange` is always called with a single
-// object — `{ range: 'week' }` for a named button, or `{ range: 'custom', startDate, endDate }`
-// whenever the Custom button or either date input changes — so the caller has one shape to
+// object: `{ range: 'week' }` for a named button, or `{ range: 'custom', startDate, endDate }`
+// whenever the Custom button or either date input changes, so the caller has one shape to
 // handle regardless of which control fired.
 export default function TimeRangeFilter({ value, customStart, customEnd, onChange }) {
   const isCustom = value === 'custom'

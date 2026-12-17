@@ -1,6 +1,6 @@
 import { useEscapeClose } from '../../hooks/useEscapeClose'
 
-// Shared "here's a default message, edit it if you need to, then send" modal — used for every
+// Shared "here's a default message, edit it if you need to, then send" modal, used for every
 // Chat notification touchpoint that's composed by whoever triggers it (specialist handoff notes,
 // QA result/recheck-fixed messages, POC handover) rather than fired silently by the backend.
 export default function MessageComposeModal({ open, title, subtitle, message, onMessageChange, busy, onCancel, onConfirm, confirmLabel = 'Send' }) {

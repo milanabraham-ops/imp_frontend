@@ -3,6 +3,7 @@ import { useAuth, API_URL } from '../../context/AuthContext'
 import { apiFetch } from '../../lib/apiFetch'
 import { useTheme } from '../../context/ThemeContext'
 import { useNotifications } from '../../context/NotificationContext'
+import { usePolling } from '../../hooks/usePolling'
 import Sidebar from '../common/Sidebar'
 import TopUserBar from '../common/TopUserBar'
 import CustomScrollbar from '../common/CustomScrollbar'
@@ -12,9 +13,12 @@ import QAReviewModal from './QAReviewModal'
 import MessageComposeModal from '../common/MessageComposeModal'
 import SubmissionCard from './SubmissionCard'
 import KanbanColumns from './KanbanColumns'
+import TimeRangeFilter from '../charts/TimeRangeFilter'
 import { usePipelineActions } from './usePipelineActions'
 import { normalize, columnFor, canDrag } from './pipelineHelpers'
 import { isMine } from '../../lib/isMine'
+import { canActAsSpecialist as checkCanActAsSpecialist, canActAsQa as checkCanActAsQa } from '../../lib/roles'
+import { makeDateRangeFilter } from '../../lib/dateRange'
 import '../form/form.css'
 import './pipelineBoard.css'
 
@@ -26,12 +30,23 @@ export default function PipelineBoard() {
   const [agentNames, setAgentNames] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  // Pre-filled from a Stats-page leaderboard/tile drill-down link (?q=name or ?status=COLUMN_KEY)
-  // — read once on mount, same as any other deep link; typing in the box afterwards behaves as
+  // Pre-filled from a Stats-page leaderboard/tile drill-down link (?q=name or ?status=COLUMN_KEY).
+  // Read once on mount, same as any other deep link; typing in the box afterwards behaves as
   // normal local state.
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') || '')
   const [highlightColumn, setHighlightColumn] = useState(() => new URLSearchParams(window.location.search).get('status') || null)
+  const [range, setRange] = useState('all')
+  const [customStart, setCustomStart] = useState('')
+  const [customEnd, setCustomEnd] = useState('')
   const [draggingId, setDraggingId] = useState(null)
+
+  const handleRangeChange = (next) => {
+    setRange(next.range)
+    if (next.range === 'custom') {
+      setCustomStart(next.startDate || '')
+      setCustomEnd(next.endDate || '')
+    }
+  }
 
   useEffect(() => {
     if (!highlightColumn) return
@@ -41,13 +56,18 @@ export default function PipelineBoard() {
     return () => clearTimeout(timer)
   }, [highlightColumn])
 
-  const canActAsSpecialist = user?.role !== 'poc'
-  const canActAsQa = ['qa', 'admin'].includes(user?.role)
+  const canActAsSpecialist = checkCanActAsSpecialist(user)
+  const canActAsQa = checkCanActAsQa(user)
+
+  const scopeQuery = user?.betaMode ? '?scope=beta' : ''
 
   const load = useCallback(async (isBackgroundRefresh) => {
     if (!isBackgroundRefresh) setLoading(true)
     try {
-      const [subsRes, agentsRes] = await Promise.all([apiFetch(`${API_URL}/submissions`), apiFetch(`${API_URL}/agents`)])
+      const [subsRes, agentsRes] = await Promise.all([
+        apiFetch(`${API_URL}/submissions${scopeQuery}`),
+        apiFetch(`${API_URL}/agents`),
+      ])
       if (!subsRes.ok) throw new Error('Failed to load submissions')
       const body = await subsRes.json()
       const agentsBody = agentsRes.ok ? await agentsRes.json() : []
@@ -59,28 +79,24 @@ export default function PipelineBoard() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [scopeQuery])
 
-  useEffect(() => {
-    load(false)
-    const interval = setInterval(() => load(true), 5000)
-    return () => clearInterval(interval)
-  }, [load])
+  usePolling(load, 5000, [load])
 
   const actions = usePipelineActions({ submissions, setSubmissions, user, canActAsSpecialist, canActAsQa })
   const { unseenIds, markSeen } = useNotifications()
 
-  // Every location is its own card, standalone or part of a multi-location group — grouping them
+  // Every location is its own card, standalone or part of a multi-location group. Grouping them
   // under one card would mean drilling into a separate sub-board to actually work each location,
   // which defeats the point of a single drag surface. A card still shows which group it belongs
   // to so the relationship isn't lost, just not collapsed away.
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return submissions
-    return submissions.filter((s) =>
-      [s.clientName, s.locationName, s.market, s.poc, s.implementationSpecialist, s.qaAgent].some((v) => (v || '').toLowerCase().includes(q)),
-    )
-  }, [submissions, search])
+    const inRange = makeDateRangeFilter({ range, startDate: customStart, endDate: customEnd })
+    return submissions
+      .filter((s) => inRange(s.createdAt))
+      .filter((s) => !q || [s.clientName, s.locationName, s.market, s.poc, s.implementationSpecialist, s.qaAgent].some((v) => (v || '').toLowerCase().includes(q)))
+  }, [submissions, search, range, customStart, customEnd])
 
   const onDragStart = (e, card) => {
     if (!canDrag(card, isMine, user?.name, user?.role)) {
@@ -129,6 +145,7 @@ export default function PipelineBoard() {
               <i className="ti ti-search"></i>
               <input type="text" placeholder="Search by client, location, market, POC…" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
+            <TimeRangeFilter value={range} customStart={customStart} customEnd={customEnd} onChange={handleRangeChange} />
             <div className="dash-count-label">
               {filtered.length} of {submissions.length} card{submissions.length === 1 ? '' : 's'}
             </div>

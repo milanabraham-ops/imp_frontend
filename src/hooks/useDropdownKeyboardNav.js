@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 
 // Arrow-key navigation + Enter-to-select + Escape-to-close for the app's custom dropdown menus
-// (SelectInput/ComboBoxInput) — a native <select> gets all of this for free from the browser;
+// (SelectInput/ComboBoxInput). A native <select> gets all of this for free from the browser;
 // these hand-built replacements (real HTML/CSS so they can actually be positioned/styled, see
 // useDropdown.js) need it wired up explicitly, or a keyboard-only user can open the menu but never
 // move through or choose an option in it. Wrapping navigation (past the last option jumps to the
-// first, and vice versa) — standard listbox behavior.
+// first, and vice versa): standard listbox behavior.
 export function useDropdownKeyboardNav({ open, setOpen, optionCount, onSelect }) {
   const [highlightedIndex, setHighlightedIndex] = useState(-1)
 
   // Starts fresh (nothing highlighted) every time the menu opens, rather than remembering
-  // wherever it was left last time — the currently-selected option is already visually marked
+  // wherever it was left last time. The currently-selected option is already visually marked
   // `.active` independent of this, so there's no need to also land the keyboard highlight there.
   useEffect(() => {
     if (open) setHighlightedIndex(-1)

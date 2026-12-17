@@ -3,7 +3,7 @@ import QueueOnHold from '../ui/QueueOnHold'
 import QueueDetails from '../ui/QueueDetails'
 import { RING_TYPES, QUEUE_TYPES, emptyRingGroup } from '../../../data/options'
 
-// Fields "Same configuration as previous" copies — everything about a ring group except who's
+// Fields "Same configuration as previous" copies, everything about a ring group except who's
 // actually in it. SVM users has its own separate toggle and isn't part of this set.
 const CONFIG_FIELDS = ['ringType', 'ringDuration', 'vmEmail', 'vmEmailAddresses', 'queueType', 'queue', 'autoDial']
 

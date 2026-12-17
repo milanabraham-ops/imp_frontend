@@ -1,13 +1,14 @@
 import ComboBoxInput from '../ui/ComboBoxInput'
 import { usePmsDocs } from '../../../hooks/usePmsDocs'
+import { isHttpUrl } from '../../../lib/safeUrl'
 
 export default function Step8LinksPms({ data, update }) {
   const isCsVoicestack = data.environment === 'CS Voicestack'
   const { names: pmsOptions, findDoc } = usePmsDocs()
-  // An admin can register a PMS by name alone, before its guide doc is written — only show the
-  // info box once there's an actual link to send someone to.
+  // An admin can register a PMS by name alone, before its guide doc is written, only show the
+  // info box once there's an actual, safe-to-link-to guide.
   const foundDoc = findDoc(data.pms)
-  const pmsDoc = foundDoc?.url ? foundDoc : null
+  const pmsDoc = isHttpUrl(foundDoc?.url) ? foundDoc : null
 
   return (
     <div className="section visible">

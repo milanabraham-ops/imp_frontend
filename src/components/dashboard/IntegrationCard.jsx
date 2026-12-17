@@ -3,10 +3,10 @@ import { reassignOptions } from '../../lib/reassignOptions'
 import SelectInput from '../common/SelectInput'
 import './pipelineBoard.css'
 
-// Deliberately minimal — this is the one card in the app that can carry real PMS login
+// Deliberately minimal. This is the one card in the app that can carry real PMS login
 // credentials (serverAccess) behind it, so only the account name, location name, and which PMS
 // is involved ever render here. Everything else (integration notes, links) only ever shows up
-// once someone actually clicks View, which opens IntegrationEditModal — never the full
+// once someone actually clicks View, which opens IntegrationEditModal. Never the full
 // intake-wizard detail view, and never inline on the board itself. Only one action here, not a
 // separate Edit button: whether that modal opens editable is decided purely by role
 // (IntegrationBoard/IntegrationGroupDetail's canEditDetails -> the modal's own readOnly prop),
@@ -30,7 +30,7 @@ export default function IntegrationCard({
 }) {
   const hasUnseen = unseenIds && (unseenIds.newIntegration.has(s._id) || unseenIds.integrationComplete.has(s._id) || unseenIds.comment.has(s._id))
   const isComplete = columnKey === 'COMPLETED'
-  // Nudge for a ticket nobody's picked up yet — same rule as SubmissionCard's isUnclaimed.
+  // Nudge for a ticket nobody's picked up yet, same rule as SubmissionCard's isUnclaimed.
   const isUnclaimed = !isComplete && !s.integrationAgent
 
   return (

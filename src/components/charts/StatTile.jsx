@@ -2,7 +2,7 @@ import { formatCompact } from './chartTheme'
 
 // Stat tile contract: icon chip (colored by tone) + label + value. The tone/icon give each
 // tile a distinct identity at a glance instead of an undifferentiated row of identical gray
-// boxes — 'tone' maps directly to the app's existing accent/success/warning/danger tokens so
+// boxes. 'tone' maps directly to the app's existing accent/success/warning/danger tokens so
 // it stays consistent with badges and buttons elsewhere.
 export default function StatTile({ label, value, suffix = '', icon, tone = 'accent', onClick }) {
   const Tag = onClick ? 'button' : 'div'

@@ -22,7 +22,7 @@ import Step7Workflows from './steps/Step7Workflows'
 import Step8LinksPms from './steps/Step8LinksPms'
 import Step9Review from './steps/Step9Review'
 
-export default function FormWizard({ mode = 'create' }) {
+export default function FormWizard({ mode = 'create', onBack }) {
   const isEditMode = mode === 'edit'
   const { id, groupId } = useParams()
   const [searchParams] = useSearchParams()
@@ -43,10 +43,10 @@ export default function FormWizard({ mode = 'create' }) {
   const scrollRef = useRef(null)
   const scrollToTop = () => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
 
-  // Autosave only applies to a brand-new submission being drafted in this browser — an edit-mode
+  // Autosave only applies to a brand-new submission being drafted in this browser. An edit-mode
   // load of a real, already-saved submission must never be shadowed by a stale localStorage draft.
   const { pendingDraft, restoreDraft, discardDraft, clearDraft } = useFormDraft({
-    enabled: !isEditMode,
+    enabled: !isEditMode && !done,
     data,
     step,
     blankData: initialFormData,
@@ -136,9 +136,9 @@ export default function FormWizard({ mode = 'create' }) {
 
   // CS Voicestack accounts are, by definition, connected to the CareStack PMS (that's what the
   // "CS" prefix means). Unlike Text Unification above, this one also clears back to blank when
-  // switching away from CS Voicestack — otherwise toggling Environment back and forth leaves a
+  // switching away from CS Voicestack, otherwise toggling Environment back and forth leaves a
   // stale "CareStack" sitting in the field. Only clears a value that matches exactly what this
-  // effect itself would have set, and only while creating — never touches a real saved value
+  // effect itself would have set, and only while creating. Never touches a real saved value
   // while editing an existing submission.
   useEffect(() => {
     if (isEditMode) return
@@ -206,7 +206,18 @@ export default function FormWizard({ mode = 'create' }) {
     setDone(false)
   }
 
-  // locationName is only passed for locations that belong to a multi-location group — driveUpload
+  // NewSubmissionEntry renders this wizard inline (no route change for the "single" choice), so
+  // going back there means resetting its own choice state via onBack rather than navigating.
+  // Falls back to a real route change for the group-location flow and any other caller.
+  const handleBack = () => {
+    if (onBack) {
+      onBack()
+      return
+    }
+    navigate(groupId ? `/groups/${groupId}` : '/new')
+  }
+
+  // locationName is only passed for locations that belong to a multi-location group. driveUpload
   // uses its absence as the signal to skip the extra location-level folder nesting for a plain
   // single-location submission (client folder only).
   const isGrouped = Boolean(groupId || data.group)
@@ -285,6 +296,11 @@ export default function FormWizard({ mode = 'create' }) {
         <div className="page-wrap">
           <div className="card">
             <div className="card-header">
+              {!isEditMode && !done && (
+                <button type="button" className="btn-sm" style={{ marginBottom: 10 }} onClick={handleBack}>
+                  <i className="ti ti-arrow-left"></i> {groupId ? 'Back to Group' : 'Back'}
+                </button>
+              )}
               <h1>Implementation Setup</h1>
               <p>{groupId ? `Adding a location to ${groupInfo?.clientName || '…'}` : 'Location-level requirement gathering'}</p>
             </div>

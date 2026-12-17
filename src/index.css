@@ -20,6 +20,10 @@
 
 body {
   margin: 0;
+  /* Set by useBannerStackHeight (measures .top-banner-stack's real rendered height) so the fixed
+     banner stack never covers the sidebar logo or TopUserBar's beta/theme toggles underneath it. */
+  padding-top: var(--banner-stack-height, 0px);
+  transition: padding-top 0.15s ease;
 }
 
 ::-webkit-scrollbar {
@@ -57,4 +61,31 @@ body {
 }
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+/* Shown while AuthContext is still restoring a session on first load (ProtectedRoute/RequireRole),
+   so a cold Render backend means a visible spinner instead of a blank white page. */
+.app-loading-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f9fa;
+}
+:root[data-theme='dark'] .app-loading-screen {
+  background: #12151f;
+}
+.app-loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(128, 128, 128, 0.25);
+  border-top-color: #4c9bf5;
+  border-radius: 50%;
+  animation: app-loading-spin 0.7s linear infinite;
+}
+@keyframes app-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

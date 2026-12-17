@@ -19,7 +19,7 @@ function saveDraft(draft) {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
   } catch {
-    // storage full/unavailable — draft just won't persist, not fatal
+    // storage full/unavailable, draft just won't persist, not fatal
   }
 }
 
@@ -27,11 +27,11 @@ function clearDraftStorage() {
   try {
     localStorage.removeItem(DRAFT_KEY)
   } catch {
-    // nothing to do — if removal fails the key is likely inaccessible anyway
+    // nothing to do, if removal fails the key is likely inaccessible anyway
   }
 }
 
-// A draft only counts as "real" if at least one field actually differs from a blank form —
+// A draft only counts as "real" if at least one field actually differs from a blank form,
 // otherwise every fresh visit to the wizard would offer to "restore" an empty draft.
 function isMeaningfulDraft(draftData, blankData) {
   if (!draftData || typeof draftData !== 'object') return false
@@ -59,12 +59,12 @@ export function useFormDraft({ enabled, data, step, blankData }) {
     if (draft && isMeaningfulDraft(draft.data, blankData)) {
       setPendingDraft(draft)
     }
-    // Only ever check on mount — deliberately not re-checking as data/blankData change.
+    // Only ever check on mount. Deliberately not re-checking as data/blankData change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled])
 
   // Debounced autosave of the current data + step, skipped until the restore/discard prompt (if
-  // any) has been resolved — otherwise an in-progress edit could clobber the on-disk draft before
+  // any) has been resolved, otherwise an in-progress edit could clobber the on-disk draft before
   // the user ever gets to choose.
   useEffect(() => {
     if (!enabled) return

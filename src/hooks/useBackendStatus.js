@@ -21,12 +21,24 @@ const RETRY_MS = 6000
 const RETRY_JITTER_MS = 3000
 const MAX_ATTEMPTS = 8 // ~45s-1min of retrying (with jitter) before calling it a real problem
 
+// A cold Render instance doesn't fail the first health check, it just leaves the request pending
+// until the process finishes booting, which can take up to a minute. That means 'checking' alone
+// can silently cover the entire cold-start window with no visible feedback at all. This flips the
+// *displayed* status to 'waking' once the very first check has been pending this long, without
+// touching the actual retry/attempt bookkeeping below.
+const SLOW_CHECK_HINT_MS = 2500
+
 export function useBackendStatus() {
   const [status, setStatus] = useState('checking') // 'checking' | 'waking' | 'ready' | 'unreachable'
+  const [slowCheck, setSlowCheck] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     let attempt = 0
+
+    const slowTimer = setTimeout(() => {
+      if (!cancelled) setSlowCheck(true)
+    }, SLOW_CHECK_HINT_MS)
 
     async function check() {
       attempt += 1
@@ -56,8 +68,9 @@ export function useBackendStatus() {
     check()
     return () => {
       cancelled = true
+      clearTimeout(slowTimer)
     }
   }, [])
 
-  return status
+  return status === 'checking' && slowCheck ? 'waking' : status
 }

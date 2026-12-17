@@ -37,7 +37,11 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
   background: var(--bg2);
   color: var(--text);
-  min-height: 100vh;
+  /* Shrunk by the fixed banner stack's real height (see useBannerStackHeight) rather than always
+     100vh, so this never ends up taller than the space actually left below the banner, the body
+     would otherwise gain extra scroll room exactly banner-height tall, during which the dash-shell
+     (sidebar included) could scroll up underneath the fixed banner instead of staying put below it. */
+  min-height: calc(100vh - var(--banner-stack-height, 0px));
   padding: 2rem 1rem;
   box-sizing: border-box;
   display: flex;
@@ -438,6 +442,9 @@
 }
 .voicestack-form .detail-modal-sub { font-size: 13px; color: var(--text2); margin: 0 0 14px; }
 .voicestack-form .detail-modal-body { overflow-y: auto; flex: 1; margin: 0 -4px; padding: 0 4px; }
+.voicestack-form .confirm-dialog.detail-modal .confirm-dialog-actions {
+  flex-shrink: 0; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+}
 
 .voicestack-form .confirm-dialog.integration-edit-modal {
   max-width: 560px; max-height: 85vh; display: flex; flex-direction: column;
@@ -560,7 +567,7 @@
   align-items: stretch;
   justify-content: flex-start;
   padding: 0;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--banner-stack-height, 0px));
 }
 .voicestack-form .dash-sidebar {
   width: 240px;
@@ -621,7 +628,7 @@
 .voicestack-form .dash-sidebar-brand img.brand-logo-light { display: none; }
 .voicestack-form[data-theme='light'] .dash-sidebar-brand img.brand-logo-dark { display: block; }
 .voicestack-form[data-theme='light'] .dash-sidebar-brand img.brand-logo-light { display: none; }
-.voicestack-form .dash-main { flex: 1; min-width: 0; height: 100vh; overflow: hidden; }
+.voicestack-form .dash-main { flex: 1; min-width: 0; height: calc(100vh - var(--banner-stack-height, 0px)); overflow: hidden; }
 .voicestack-form .dash-main-scroll,
 .voicestack-form .dash-main-scroll > .custom-scrollbar-viewport { height: 100%; }
 .voicestack-form .dash-main-scroll > .custom-scrollbar-viewport { padding: 2rem 2.5rem; }
@@ -649,6 +656,10 @@
 .voicestack-form .dash-userbar {
   display: flex; align-items: center; justify-content: flex-end;
   gap: 10px; margin-bottom: 1.5rem; font-size: 13px; color: var(--text2); flex-wrap: wrap;
+}
+.voicestack-form .beta-toggle { display: flex; align-items: center; gap: 5px; }
+.voicestack-form .beta-toggle.active {
+  background: var(--accent-light); color: var(--accent); border-color: var(--accent-ring);
 }
 
 /* Avatar */
@@ -819,6 +830,7 @@ a.pms-doc-card:hover { border-color: var(--border2); box-shadow: var(--shadow); 
   font-weight: 500; text-decoration: underline; cursor: pointer;
 }
 
+.voicestack-form .dash-table-scroll { overflow-x: auto; }
 .voicestack-form .dash-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .voicestack-form .dash-table th {
   text-align: left; padding: 10px 1.25rem; font-size: 11px; text-transform: uppercase; letter-spacing: .03em;
@@ -853,6 +865,10 @@ a.pms-doc-card:hover { border-color: var(--border2); box-shadow: var(--shadow); 
   color: var(--text); font-size: 13px; padding: 6px 10px; min-width: 140px;
   transition: border-color .15s ease, box-shadow .15s ease;
 }
+.voicestack-form .phone-sheet-table { min-width: 760px; }
+.voicestack-form .phone-sheet-table td { white-space: nowrap; }
+.voicestack-form .phone-sheet-table .phone-sheet-cell { min-width: 90px; width: 100%; padding: 5px 8px; }
+.voicestack-form .phone-sheet-table input[type='checkbox'] { width: 16px; height: 16px; cursor: pointer; }
 .voicestack-form .inline-edit-input:hover:not(:disabled), .voicestack-form .inline-edit-select:hover:not(:disabled) { border-color: var(--text3); }
 .voicestack-form .inline-edit-input:focus, .voicestack-form .inline-edit-select:focus {
   outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring);
@@ -960,44 +976,18 @@ a.pms-doc-card:hover { border-color: var(--border2); box-shadow: var(--shadow); 
   to { opacity: 1; transform: none; }
 }
 
-/* Both banners below are rendered at the app root (App.jsx), outside any .voicestack-form page
-   wrapper, so neither can rely on that class's CSS variables or .btn-sm/.icon-btn styles; each is
-   fully self-contained instead, with its own light/dark colors. Stacked inside one shared fixed
-   wrapper (.top-banner-stack) rather than each being position:fixed on its own, so if both happen
-   to be visible at once they stack vertically instead of painting on top of each other. */
+/* Rendered at the app root (App.jsx), outside any .voicestack-form page wrapper, so it can't rely
+   on that class's CSS variables or .btn-sm/.icon-btn styles; fully self-contained instead, with its
+   own light/dark colors. Stays fixed/visible while the page scrolls (see useBannerStackHeight,
+   which measures its real rendered height into --banner-stack-height below), and body gets that
+   much top padding so the sidebar logo / TopUserBar's beta+theme toggles are pushed clear of it
+   instead of sitting underneath it. */
 .top-banner-stack {
   position: fixed; top: 0; left: 0; right: 0; z-index: 2100;
   display: flex; flex-direction: column;
 }
-.update-banner {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 12px 16px;
-  font-size: 13px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
-  background: var(--update-bg); color: var(--update-text); border-bottom: 1px solid var(--update-border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
-  box-sizing: border-box;
-  animation: toast-in .18s ease;
-}
-.update-banner:not([data-theme='light']) {
-  --update-bg: #171b28; --update-text: #eef1f7; --update-border: #262b3b; --update-accent: #6bb0ff;
-}
-.update-banner[data-theme='light'] {
-  --update-bg: #ffffff; --update-text: #1a1a2e; --update-border: #e2e8f0; --update-accent: #185fa5;
-}
-.update-banner > i.ti-sparkles { font-size: 18px; flex-shrink: 0; color: var(--update-accent); margin-top: 1px; }
-.update-banner-body { flex: 1; min-width: 0; }
-.update-banner-body strong { display: block; margin-bottom: 4px; }
-.update-banner-body ul { margin: 0; padding-left: 18px; }
-.update-banner-body li { line-height: 1.5; }
-.update-banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.update-banner-dismiss {
-  display: flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; border-radius: 6px; border: none; background: none;
-  color: inherit; opacity: .7; cursor: pointer;
-}
-.update-banner-dismiss:hover { opacity: 1; background: rgba(128, 128, 128, 0.15); }
 
-/* Backend wake-up status, same self-contained-styling reasoning as .update-banner above. */
+/* Backend wake-up status. */
 .backend-status-banner {
   display: flex; align-items: center; gap: 8px;
   padding: 9px 16px;
@@ -1018,4 +1008,19 @@ a.pms-doc-card:hover { border-color: var(--border2); box-shadow: var(--shadow); 
   border: 2px solid rgba(234, 179, 77, 0.3); border-top-color: currentColor;
   animation: backend-status-spin 0.8s linear infinite;
 }
+
+/* Beta-mode reminder bar, same shape as the backend status banner, own violet color scheme. */
+.beta-mode-banner {
+  background: rgba(74, 60, 225, 0.12); color: #4a3ce1; border-bottom: 1px solid rgba(74, 60, 225, 0.3);
+  justify-content: center;
+}
+.beta-mode-banner:not([data-theme='light']) { color: #b3a9ff; }
+.beta-mode-banner-exit {
+  border: 1px solid currentColor; background: transparent; color: inherit;
+  font: inherit; font-weight: 600; font-size: 12px; line-height: 1;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  margin-left: 4px; flex-shrink: 0;
+}
+.beta-mode-banner-exit:hover { background: rgba(74, 60, 225, 0.12); }
+.beta-mode-banner-exit:disabled { opacity: 0.6; cursor: default; }
 @keyframes backend-status-spin { to { transform: rotate(360deg); } }

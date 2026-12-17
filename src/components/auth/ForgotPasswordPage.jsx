@@ -54,6 +54,10 @@ export default function ForgotPasswordPage() {
       setError(policyError)
       return
     }
+    if (!confirmPassword) {
+      setError('Please confirm your new password')
+      return
+    }
     if (newPassword !== confirmPassword) {
       setError('New passwords do not match')
       return
@@ -130,7 +134,7 @@ export default function ForgotPasswordPage() {
                 <label>Confirm New Password</label>
                 <PasswordField value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
               </div>
-              <button type="submit" className="auth-btn-primary" disabled={submitting}>
+              <button type="submit" className="auth-btn-primary" disabled={submitting || !newPassword || !confirmPassword}>
                 {submitting ? 'Saving…' : 'Reset Password'}
               </button>
             </form>

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useAuth, API_URL } from '../../context/AuthContext'
 import { apiFetch } from '../../lib/apiFetch'
+import { usePolling } from '../../hooks/usePolling'
 import { useTheme } from '../../context/ThemeContext'
 import { useNotifications } from '../../context/NotificationContext'
 import Sidebar from '../common/Sidebar'
@@ -10,18 +11,20 @@ import IntegrationCard from './IntegrationCard'
 import IntegrationGroupCard from './IntegrationGroupCard'
 import IntegrationEditModal from './IntegrationEditModal'
 import KanbanColumns from './KanbanColumns'
+import TimeRangeFilter from '../charts/TimeRangeFilter'
 import { useIntegrationActions } from './useIntegrationActions'
 import { INTEGRATION_COLUMNS, columnForIntegration, columnForIntegrationGroupStatus } from './pipelineHelpers'
+import { makeDateRangeFilter } from '../../lib/dateRange'
 import '../form/form.css'
 import './pipelineBoard.css'
 
-// A separate tracking dimension from the main configuration/QA Pipeline — hooking a location's
+// A separate tracking dimension from the main configuration/QA Pipeline, hooking a location's
 // PMS up to the phone system. Only ever relevant for a non-"CS Voicestack" environment with a
 // PMS actually specified (see submissionController's needsIntegration); a CS Voicestack account
 // never shows up here at all, since it's always already wired to CareStack directly.
 //
-// Multi-location accounts get the same "double pipeline" treatment as Accounts/Configuration —
-// one IntegrationGroupCard per client relationship instead of one card per location — but unlike
+// Multi-location accounts get the same "double pipeline" treatment as Accounts/Configuration:
+// one IntegrationGroupCard per client relationship instead of one card per location, but unlike
 // Configuration this applies identically for every role, not just POC. Integration work is
 // normally handled as one unit per account rather than split location-by-location across
 // different people, so there's no flat "every role sees every location separately" mode here.
@@ -36,22 +39,35 @@ export default function IntegrationBoard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [range, setRange] = useState('all')
+  const [customStart, setCustomStart] = useState('')
+  const [customEnd, setCustomEnd] = useState('')
   const [draggingId, setDraggingId] = useState(null)
 
-  // No specialist/QA split here — anyone but a POC can pick up an integration ticket. A POC's
+  const handleRangeChange = (next) => {
+    setRange(next.range)
+    if (next.range === 'custom') {
+      setCustomStart(next.startDate || '')
+      setCustomEnd(next.endDate || '')
+    }
+  }
+
+  // No specialist/QA split here, anyone but a POC can pick up an integration ticket. A POC's
   // board is read-only for the same reason it is everywhere else: the backend already blocks
   // every tracking-field edit from them.
   const canAct = user?.role !== 'poc'
   // Only POC/admin may actually edit the PMS/server-access/notes fields (see submissionController's
-  // fieldsForRole) — everyone else opens the exact same modal via View, just read-only.
+  // fieldsForRole), everyone else opens the exact same modal via View, just read-only.
   const canEditDetails = ['poc', 'admin'].includes(user?.role)
+
+  const scopeQuery = user?.betaMode ? '?scope=beta' : ''
 
   const load = useCallback(async (isBackgroundRefresh) => {
     if (!isBackgroundRefresh) setLoading(true)
     try {
       const [subsRes, groupsRes, agentsRes] = await Promise.all([
-        apiFetch(`${API_URL}/submissions`),
-        apiFetch(`${API_URL}/groups`),
+        apiFetch(`${API_URL}/submissions${scopeQuery}`),
+        apiFetch(`${API_URL}/groups${scopeQuery}`),
         apiFetch(`${API_URL}/agents`),
       ])
       if (!subsRes.ok || !groupsRes.ok) throw new Error('Failed to load integrations')
@@ -59,7 +75,7 @@ export default function IntegrationBoard() {
       const groupsBody = await groupsRes.json()
       const agentsBody = agentsRes.ok ? await agentsRes.json() : []
       const allSubs = Array.isArray(subsBody) ? subsBody : []
-      // Grouped locations are shown via their group's card instead — never as their own
+      // Grouped locations are shown via their group's card instead, never as their own
       // top-level card, or they'd be double-counted here (same rule as Accounts).
       setSubmissions(allSubs.filter((s) => s.integrationStatus && !s.group))
       const allGroups = Array.isArray(groupsBody) ? groupsBody : []
@@ -71,13 +87,9 @@ export default function IntegrationBoard() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [scopeQuery])
 
-  useEffect(() => {
-    load(false)
-    const interval = setInterval(() => load(true), 5000)
-    return () => clearInterval(interval)
-  }, [load])
+  usePolling(load, 5000, [load])
 
   const actions = useIntegrationActions({ submissions, setSubmissions, user, canAct })
 
@@ -88,13 +100,16 @@ export default function IntegrationBoard() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return rows
-    return rows.filter((r) =>
-      r.kind === 'group'
-        ? [r.clientName, ...(r.pmsSystems || []), ...(r.integrationAgents || [])].some((v) => (v || '').toLowerCase().includes(q))
-        : [r.clientName, r.locationName, r.pms, r.integrationAgent].some((v) => (v || '').toLowerCase().includes(q)),
-    )
-  }, [rows, search])
+    const inRange = makeDateRangeFilter({ range, startDate: customStart, endDate: customEnd })
+    return rows
+      .filter((r) => inRange(r.createdAt))
+      .filter((r) => {
+        if (!q) return true
+        return r.kind === 'group'
+          ? [r.clientName, ...(r.pmsSystems || []), ...(r.integrationAgents || [])].some((v) => (v || '').toLowerCase().includes(q))
+          : [r.clientName, r.locationName, r.pms, r.integrationAgent].some((v) => (v || '').toLowerCase().includes(q))
+      })
+  }, [rows, search, range, customStart, customEnd])
 
   const onDragStart = (e, card) => {
     if (card.kind === 'group' || !canAct || !actions.canDragIntegration(card)) {
@@ -143,6 +158,7 @@ export default function IntegrationBoard() {
               <i className="ti ti-search"></i>
               <input type="text" placeholder="Search by client, location, PMS…" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
+            <TimeRangeFilter value={range} customStart={customStart} customEnd={customEnd} onChange={handleRangeChange} />
             <div className="dash-count-label">
               {filtered.length} of {rows.length} entr{rows.length === 1 ? 'y' : 'ies'}
             </div>

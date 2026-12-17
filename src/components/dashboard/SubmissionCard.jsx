@@ -29,7 +29,7 @@ function OwnerRow({ label, name, canAct, savingId, s, onTakeOver, onReassign, ag
 }
 
 // The one card used everywhere a submission (a single location) shows up in a pipeline-style
-// board — Pipeline itself, Accounts, and the group drill-in. `draggable`/the take-over and
+// board: Pipeline itself, Accounts, and the group drill-in. `draggable`/the take-over and
 // reassign callbacks are what actually gate interactivity; passing none of them (Accounts/
 // GroupDetail for a POC) renders a purely read-only card with no behavior change needed here.
 export default function SubmissionCard({
@@ -62,12 +62,12 @@ export default function SubmissionCard({
   const inQaDomain = isInQaDomain(s)
   const isComplete = columnKey === 'COMPLETED'
   const isHold = columnKey === 'ON_HOLD'
-  // Nudge for anything sitting with nobody actively working it right now — easy to lose track of
+  // Nudge for anything sitting with nobody actively working it right now, easy to lose track of
   // once it's buried among claimed cards, especially a QA-domain one nobody's picked up yet.
   const isUnclaimed = !isComplete && !activeOwnerName(s)
   const syncIssue = (s.syncIssues || [])[0]
   // Same "current owner may edit it" rule as the dropdown in the old Configuration Requests/QA
-  // Requests pages — whoever is actively working this location right now.
+  // Requests pages, whoever is actively working this location right now.
   const canEditOnboarded = onSetOnboarded && (inQaDomain ? canActAsQa && isMine(s.qaAgent, user?.name) : canActAsSpecialist && isMine(s.implementationSpecialist, user?.name))
   const hasUnseen =
     unseenIds &&

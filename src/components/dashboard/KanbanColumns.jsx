@@ -3,7 +3,7 @@ import { COLUMNS as PIPELINE_COLUMNS } from './pipelineHelpers'
 import './pipelineBoard.css'
 
 // The column shell shared by every kanban-style board in the app (Pipeline, Accounts, the group
-// drill-in, Integrations) — same drag-over highlighting and bucketing mechanics regardless of how
+// drill-in, Integrations). Same drag-over highlighting and bucketing mechanics regardless of how
 // many stages a given board has. `columns` defaults to Pipeline's own 5-stage set so its existing
 // callers (Pipeline/Accounts/GroupDetail) don't need to pass it explicitly; a board with a
 // different stage set (e.g. Integrations' 4) passes its own. Each page decides what a card

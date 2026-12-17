@@ -1,7 +1,7 @@
 import RadioGroup from './RadioGroup'
 import AudioSourceInput from './AudioSourceInput'
 
-// Shared "Custom vs Default" audio field — used directly for Step 4's Welcome/After-Hours/Busy
+// Shared "Custom vs Default" audio field, used directly for Step 4's Welcome/After-Hours/Busy
 // voicemail fields (with its own divider + subsection header), and via QueueOnHold for the
 // On-Hold Audio field inside each Call Queue Type (with showHeader off, since it already sits
 // inside that queue type's own subsection).

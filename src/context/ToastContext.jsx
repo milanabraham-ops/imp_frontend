@@ -13,7 +13,7 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }, [])
 
-  // tone: 'success' | 'error' | 'info' ('info' is for background notifications — a new request,
+  // tone: 'success' | 'error' | 'info' ('info' is for background notifications: a new request,
   // handoff, comment, etc. arriving from the poll, not a direct result of something the viewer
   // just clicked). Auto-dismisses on its own timer, but can also be closed early.
   const showToast = useCallback(

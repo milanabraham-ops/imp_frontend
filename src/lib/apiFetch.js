@@ -98,16 +98,24 @@ export async function refreshAccessToken() {
   return refreshInFlight
 }
 
+// Generous on purpose: Render's free tier can take up to ~a minute to wake a sleeping backend
+// (see useBackendStatus.js), so this needs to outlast a legitimate cold start, it's a safety net
+// for a request that's truly stalled (dropped connection, hung proxy), not a snappy UX timeout.
+const DEFAULT_TIMEOUT_MS = 45000
+
 // Drop-in replacement for fetch() used by every authenticated API call, attaches the current
 // access token automatically (callers no longer build the Authorization header themselves), and
 // on a 401 makes one silent refresh attempt before retrying the request once. Behaves exactly
-// like fetch() otherwise: returns the Response as-is (including non-2xx), never throws itself, so
-// every existing "if (!res.ok) ..." call site keeps working unchanged.
+// like fetch() otherwise: returns the Response as-is (including non-2xx), never throws itself,
+// except on a timeout, which throws (there's no Response to return), so a caller's existing
+// "if (!res.ok) ..." check can't see it; wrap a call in try/catch if it needs to handle that.
 export async function apiFetch(url, options = {}) {
   const doFetch = () => {
     const headers = { ...options.headers }
     if (currentToken) headers.Authorization = `Bearer ${currentToken}`
-    return fetch(url, { ...options, headers })
+    const timeoutSignal = AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
+    const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal
+    return fetch(url, { ...options, headers, signal })
   }
 
   let res = await doFetch()

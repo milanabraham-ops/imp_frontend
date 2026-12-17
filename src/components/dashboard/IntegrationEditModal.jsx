@@ -4,6 +4,7 @@ import CommentThread from '../common/CommentThread'
 import { useEscapeClose } from '../../hooks/useEscapeClose'
 import { usePmsDocs } from '../../hooks/usePmsDocs'
 import { useAuth } from '../../context/AuthContext'
+import { isHttpUrl } from '../../lib/safeUrl'
 
 // A lightweight, integration-scoped alternative to sending someone all the way to the full
 // Implementation Setup wizard just to fix a PMS detail or paste in server access. Reads and
@@ -66,7 +67,7 @@ export default function IntegrationEditModal({ submission, busy, readOnly = fals
               </div>
             )}
           </div>
-          {pmsDoc && (
+          {pmsDoc?.url && isHttpUrl(pmsDoc.url) && (
             <div className="info-box">
               <i className="ti ti-file-text"></i>
               <span>

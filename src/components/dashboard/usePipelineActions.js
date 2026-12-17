@@ -7,12 +7,12 @@ import { isMine } from '../../lib/isMine'
 import { normalize, isInQaDomain, canDrag as canDragCard } from './pipelineHelpers'
 import { normalizeChecklistRow } from '../../utils/qaChecklist'
 
-// Every mutation a pipeline card can trigger — take-over/reassign, status/onboarding changes,
+// Every mutation a pipeline card can trigger: take-over/reassign, status/onboarding changes,
 // the QA handoff/completion/handover modals, and the drag-drop rules that decide what a card
 // dropped into a given column actually does. Shared by Pipeline, Accounts, and the group
 // drill-in so the same location behaves identically no matter which page it's viewed from.
 //
-// The caller owns fetching `submissions` (each page scopes that differently — Pipeline needs
+// The caller owns fetching `submissions` (each page scopes that differently: Pipeline needs
 // every location, Accounts collapses groups, the group drill-in is one group's own locations via
 // GET /groups/:id) and just hands this hook the array + its setter.
 export function usePipelineActions({ submissions, setSubmissions, user, canActAsSpecialist, canActAsQa }) {
@@ -67,7 +67,10 @@ export function usePipelineActions({ submissions, setSubmissions, user, canActAs
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
       })
-      if (!res.ok) throw new Error('Failed to save change')
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body.error || 'Failed to save change')
+      }
       showToast(successMessage)
       return true
     } catch (err) {
@@ -83,7 +86,7 @@ export function usePipelineActions({ submissions, setSubmissions, user, canActAs
 
   const saveField = (submission, field, value) => saveFields(submission, { [field]: value })
 
-  // Manual recovery for a persisted syncIssues badge (see models/Submission.js on the backend) —
+  // Manual recovery for a persisted syncIssues badge (see models/Submission.js on the backend).
   // re-runs the Sheet sync server-side and reflects whatever the server now reports (cleared on
   // success, the same failure again if it's still down) rather than optimistically assuming it
   // worked.
@@ -186,11 +189,12 @@ export function usePipelineActions({ submissions, setSubmissions, user, canActAs
 
   const startHandover = (s) => {
     setHandoverTarget(s)
-    const numbers = (s.forwardingNumbers || '')
-      .split('\n')
-      .map((n) => n.trim())
-      .filter(Boolean)
-    const numbersBlock = numbers.length ? `\n\nForwarding numbers:\n${numbers.map((n) => `- ${n}`).join('\n')}` : ''
+    // numberPairs' forward number is also appended to forwardingNumbers (see
+    // ForwardingNumbersField.jsx's confirmAdd), so listing both separately here would just repeat
+    // the same numbers twice, one list, with each number's main/temp pairing shown inline.
+    const numbersBlock = (s.numberPairs || []).length
+      ? `\n\nForwarding numbers:\n${s.numberPairs.map((p) => `- ${p.main || '(none)'} (main) - ${p.forward || '(none)'} (temp)`).join('\n')}`
+      : ''
     // A clarification can still be sitting on the checklist at handover time (completion only
     // ever required it to have been through one round, see blocksQaCompletion above, not that it
     // got resolved), carried into this message so the POC sees it too, not just whoever was in
@@ -240,7 +244,7 @@ export function usePipelineActions({ submissions, setSubmissions, user, canActAs
     setBaseItems(Array.isArray(body.baseItems) ? body.baseItems : [])
   }
 
-  // Permanently drops a personal item from this agent's own template — not just this one review
+  // Permanently drops a personal item from this agent's own template, not just this one review
   // (that's what removing a row from the in-progress checklist state already did; without this,
   // the item silently came back on the next review since it was only ever hidden locally, never
   // actually deleted from the shared personalItems it was seeded from).
@@ -262,7 +266,7 @@ export function usePipelineActions({ submissions, setSubmissions, user, canActAs
     setSubmissions((prev) => prev.map((s) => (s._id === updated._id ? updated : s)))
   }
 
-  // The actual drop logic — one rule per column, mirroring exactly what the dropdowns in the old
+  // The actual drop logic, one rule per column, mirroring exactly what the dropdowns in the old
   // Configuration Requests / QA Requests pages used to do. Simple moves commit immediately;
   // handing off to QA (from a fresh In Progress/Not Started card) and marking Completed still go
   // through their existing modals, since those need a message/checklist the drop itself can't supply.

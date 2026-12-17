@@ -4,6 +4,7 @@ import Sidebar from '../common/Sidebar'
 import TopUserBar from '../common/TopUserBar'
 import CustomScrollbar from '../common/CustomScrollbar'
 import { usePmsDocs } from '../../hooks/usePmsDocs'
+import { isHttpUrl } from '../../lib/safeUrl'
 import '../form/form.css'
 
 // Google Docs/Sheets/Slides/Drive's own "edit"/"view" URLs (what sharing normally hands you)
@@ -77,7 +78,7 @@ export default function IntegrationDocsPage() {
             ) : (
               <div className="pms-doc-grid">
                 {filtered.map((doc) =>
-                  doc.url ? (
+                  isHttpUrl(doc.url) ? (
                     <a
                       href={doc.url}
                       target="_blank"

@@ -9,6 +9,7 @@ import Sidebar from '../common/Sidebar'
 import TopUserBar from '../common/TopUserBar'
 import CustomScrollbar from '../common/CustomScrollbar'
 import FormWizard from './FormWizard'
+import OnboardingRequestForm from './OnboardingRequestForm'
 
 export default function NewSubmissionEntry() {
   const [choice, setChoice] = useState(null)
@@ -21,7 +22,7 @@ export default function NewSubmissionEntry() {
   const { showToast } = useToast()
   const scrollRef = useRef(null)
 
-  if (choice === 'single') return <FormWizard mode="create" />
+  if (choice === 'single') return <FormWizard mode="create" onBack={() => setChoice(null)} />
 
   const createGroup = async (e) => {
     e.preventDefault()
@@ -67,7 +68,9 @@ export default function NewSubmissionEntry() {
                 <p>Is this a single-location practice, or a group with multiple locations?</p>
               </div>
               <div className="card-body">
-                {choice !== 'multi' ? (
+                {choice === 'onboarding' ? (
+                  <OnboardingRequestForm onCancel={() => setChoice(null)} />
+                ) : choice !== 'multi' ? (
                   <div className="entry-choice-row">
                     <button type="button" className="entry-choice-card" onClick={() => setChoice('single')}>
                       <i className="ti ti-building-store"></i>
@@ -78,6 +81,11 @@ export default function NewSubmissionEntry() {
                       <i className="ti ti-building-community"></i>
                       <h3>Multi-Location Group</h3>
                       <p>This client has several locations. Create a group, then add each location inside it.</p>
+                    </button>
+                    <button type="button" className="entry-choice-card" onClick={() => setChoice('onboarding')}>
+                      <i className="ti ti-rocket"></i>
+                      <h3>Onboarding Request</h3>
+                      <p>Raise a request to onboard a brand-new CareStack or Voicestack account.</p>
                     </button>
                   </div>
                 ) : (

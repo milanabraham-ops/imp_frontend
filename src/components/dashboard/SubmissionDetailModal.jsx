@@ -14,7 +14,7 @@ export default function SubmissionDetailModal({ submission, onClose, onCommentPo
 
   if (!submission) return null
 
-  // Closes the modal on the way out — otherwise it'd stay mounted underneath the Activity Log
+  // Closes the modal on the way out, otherwise it'd stay mounted underneath the Activity Log
   // page after navigating away, which is confusing (and would re-trap Escape/overlay clicks).
   function viewFullHistory() {
     onClose()

@@ -2,13 +2,13 @@ import { createPortal } from 'react-dom'
 import { useDropdown } from '../../hooks/useDropdown'
 import { useDropdownKeyboardNav } from '../../hooks/useDropdownKeyboardNav'
 
-// Custom-built replacement for a native <select> — a native select's open popup is rendered
+// Custom-built replacement for a native <select>. A native select's open popup is rendered
 // entirely by the browser/OS, so no page CSS can touch its position or corners (the same
 // limitation that made the native <datalist> unfixable). This one is real HTML/CSS, so it opens
 // with a gap below the field and rounded corners consistently everywhere it's used, and is
 // portaled to document.body so it isn't clipped by a scrolling table wrapper either.
 //
-// options accepts either plain strings or { value, label } objects — the latter for cases where
+// options accepts either plain strings or { value, label } objects, the latter for cases where
 // the stored value and its displayed label differ (e.g. an empty string shown as "Not set").
 export default function SelectInput({ value, onChange, options, placeholder = 'Select…', disabled = false, className = '' }) {
   const { open, setOpen, anchorRef, menuRef, style } = useDropdown()
@@ -61,7 +61,7 @@ export default function SelectInput({ value, onChange, options, placeholder = 'S
               </button>
             ))}
           </div>,
-          // Portaled inside the nearest .voicestack-form rather than document.body — that's
+          // Portaled inside the nearest .voicestack-form rather than document.body, that's
           // where the theme's CSS custom properties (--surface, --border, etc.) are actually
           // defined, so the menu still picks up the right colors; it's still high enough above
           // the table's own scrolling wrapper to escape its clipping.

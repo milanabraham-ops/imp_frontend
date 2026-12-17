@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth, API_URL } from '../../context/AuthContext'
 import { apiFetch } from '../../lib/apiFetch'
+import { usePolling } from '../../hooks/usePolling'
 import { useTheme } from '../../context/ThemeContext'
 import { useToast } from '../../context/ToastContext'
 import { useNotifications } from '../../context/NotificationContext'
@@ -15,9 +16,12 @@ import MessageComposeModal from '../common/MessageComposeModal'
 import SubmissionCard from './SubmissionCard'
 import GroupCard from './GroupCard'
 import KanbanColumns from './KanbanColumns'
+import TimeRangeFilter from '../charts/TimeRangeFilter'
 import { usePipelineActions } from './usePipelineActions'
 import { formatDate, normalize, columnFor, columnForGroupStatus, canDrag } from './pipelineHelpers'
 import { isMine } from '../../lib/isMine'
+import { canActAsSpecialist as checkCanActAsSpecialist, canActAsQa as checkCanActAsQa } from '../../lib/roles'
+import { makeDateRangeFilter } from '../../lib/dateRange'
 import '../form/form.css'
 import './pipelineBoard.css'
 
@@ -39,7 +43,19 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [range, setRange] = useState('all')
+  const [customStart, setCustomStart] = useState('')
+  const [customEnd, setCustomEnd] = useState('')
   const [draggingId, setDraggingId] = useState(null)
+
+  // Same single-shape callback TimeRangeFilter always uses, see StatsOverview for the twin of this.
+  const handleRangeChange = (next) => {
+    setRange(next.range)
+    if (next.range === 'custom') {
+      setCustomStart(next.startDate || '')
+      setCustomEnd(next.endDate || '')
+    }
+  }
 
   const [pendingDelete, setPendingDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
@@ -47,15 +63,17 @@ export default function Dashboard() {
   const [deletingGroup, setDeletingGroup] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  const canActAsSpecialist = user?.role !== 'poc'
-  const canActAsQa = ['qa', 'admin'].includes(user?.role)
+  const canActAsSpecialist = checkCanActAsSpecialist(user)
+  const canActAsQa = checkCanActAsQa(user)
+
+  const scopeQuery = user?.betaMode ? '?scope=beta' : ''
 
   const load = useCallback(async (isBackgroundRefresh) => {
     if (!isBackgroundRefresh) setLoading(true)
     try {
       const [subsRes, groupsRes, agentsRes] = await Promise.all([
-        apiFetch(`${API_URL}/submissions`),
-        apiFetch(`${API_URL}/groups`),
+        apiFetch(`${API_URL}/submissions${scopeQuery}`),
+        apiFetch(`${API_URL}/groups${scopeQuery}`),
         apiFetch(`${API_URL}/agents`),
       ])
       if (!subsRes.ok || !groupsRes.ok) throw new Error('Failed to load submissions')
@@ -74,13 +92,9 @@ export default function Dashboard() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [scopeQuery])
 
-  useEffect(() => {
-    load(false)
-    const interval = setInterval(() => load(true), 5000)
-    return () => clearInterval(interval)
-  }, [load])
+  usePolling(load, 5000, [load])
 
   const actions = usePipelineActions({ submissions, setSubmissions, user, canActAsSpecialist, canActAsQa })
 
@@ -129,15 +143,18 @@ export default function Dashboard() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return rows
-    return rows.filter((r) =>
-      r.kind === 'group'
-        ? [r.clientName, ...(r.markets || []), ...(r.pocs || []), ...(r.specialists || []), ...(r.qaAgents || [])].some((v) =>
-            (v || '').toLowerCase().includes(q),
-          )
-        : [r.clientName, r.locationName, r.market, r.poc, r.implementationSpecialist, r.qaAgent].some((v) => (v || '').toLowerCase().includes(q)),
-    )
-  }, [rows, search])
+    const inRange = makeDateRangeFilter({ range, startDate: customStart, endDate: customEnd })
+    return rows
+      .filter((r) => inRange(r.createdAt))
+      .filter((r) => {
+        if (!q) return true
+        return r.kind === 'group'
+          ? [r.clientName, ...(r.markets || []), ...(r.pocs || []), ...(r.specialists || []), ...(r.qaAgents || [])].some((v) =>
+              (v || '').toLowerCase().includes(q),
+            )
+          : [r.clientName, r.locationName, r.market, r.poc, r.implementationSpecialist, r.qaAgent].some((v) => (v || '').toLowerCase().includes(q))
+      })
+  }, [rows, search, range, customStart, customEnd])
 
   const totalLocations = useMemo(() => submissions.length + groups.reduce((sum, g) => sum + (g.locationCount || 0), 0), [submissions, groups])
 
@@ -233,6 +250,7 @@ export default function Dashboard() {
               <i className="ti ti-search"></i>
               <input type="text" placeholder="Search by client, location, market, POC…" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
+            <TimeRangeFilter value={range} customStart={customStart} customEnd={customEnd} onChange={handleRangeChange} />
             <div className="dash-count-label">
               {filtered.length} of {rows.length} entr{rows.length === 1 ? 'y' : 'ies'}
             </div>

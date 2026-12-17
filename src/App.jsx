@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -20,20 +21,25 @@ import PipelineBoard from './components/dashboard/PipelineBoard'
 import IntegrationBoard from './components/dashboard/IntegrationBoard'
 import IntegrationGroupDetail from './components/dashboard/IntegrationGroupDetail'
 import ForwardingNumbersPage from './components/dashboard/ForwardingNumbersPage'
+import OnboardingPipeline from './components/dashboard/OnboardingPipeline'
 import IntegrationDocsPage from './components/dashboard/IntegrationDocsPage'
-import UpdateBanner from './components/common/UpdateBanner'
 import BackendStatusBanner from './components/common/BackendStatusBanner'
+import BetaModeBanner from './components/common/BetaModeBanner'
+import { useBannerStackHeight } from './hooks/useBannerStackHeight'
 
 function App() {
+  const bannerStackRef = useRef(null)
+  useBannerStackHeight(bannerStackRef)
+
   return (
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
           <ToastProvider>
             <NotificationProvider>
-              <div className="top-banner-stack">
+              <div className="top-banner-stack" ref={bannerStackRef}>
+                <BetaModeBanner />
                 <BackendStatusBanner />
-                <UpdateBanner />
               </div>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
@@ -90,7 +96,7 @@ function App() {
                 <Route
                   path="/pipeline"
                   element={
-                    <RequireRole roles={['specialist', 'qa', 'admin']}>
+                    <RequireRole roles={['specialist', 'admin']}>
                       <PipelineBoard />
                     </RequireRole>
                   }
@@ -116,6 +122,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <ForwardingNumbersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/onboarding-pipeline"
+                  element={
+                    <ProtectedRoute>
+                      <OnboardingPipeline />
                     </ProtectedRoute>
                   }
                 />

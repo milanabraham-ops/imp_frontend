@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import './form.css'
 import '../dashboard/pipelineBoard.css'
 import { useAuth, API_URL } from '../../context/AuthContext'
 import { apiFetch } from '../../lib/apiFetch'
+import { usePolling } from '../../hooks/usePolling'
 import { useTheme } from '../../context/ThemeContext'
 import { useToast } from '../../context/ToastContext'
 import { useNotifications } from '../../context/NotificationContext'
@@ -18,10 +19,11 @@ import MessageComposeModal from '../common/MessageComposeModal'
 import SubmissionCard from '../dashboard/SubmissionCard'
 import KanbanColumns from '../dashboard/KanbanColumns'
 import { usePipelineActions } from '../dashboard/usePipelineActions'
+import { canActAsSpecialist as checkCanActAsSpecialist, canActAsQa as checkCanActAsQa } from '../../lib/roles'
 import { normalize, columnFor, canDrag } from '../dashboard/pipelineHelpers'
 import { isMine } from '../../lib/isMine'
 
-// A single group's own board — same card/column design as Accounts and Pipeline, scoped to just
+// A single group's own board, same card/column design as Accounts and Pipeline, scoped to just
 // this group's locations. A POC can't drag (the backend blocks every tracking-field edit from
 // them); admin gets the same full drag rights as everywhere else.
 export default function GroupDetail() {
@@ -51,8 +53,8 @@ export default function GroupDetail() {
   const [deletingGroup, setDeletingGroup] = useState(false)
   const [actionError, setActionError] = useState('')
 
-  const canActAsSpecialist = user?.role !== 'poc'
-  const canActAsQa = ['qa', 'admin'].includes(user?.role)
+  const canActAsSpecialist = checkCanActAsSpecialist(user)
+  const canActAsQa = checkCanActAsQa(user)
 
   const load = async (isBackgroundRefresh) => {
     if (!isBackgroundRefresh) setLoading(true)
@@ -73,14 +75,9 @@ export default function GroupDetail() {
     }
   }
 
-  useEffect(() => {
-    load(false)
-    // Keeps Configuration Status / Account Onboarded fresh if edited directly in the Sheet while
-    // this page is open, same background-refresh pattern as Accounts.
-    const interval = setInterval(() => load(true), 5000)
-    return () => clearInterval(interval)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, token])
+  // Keeps Configuration Status / Account Onboarded fresh if edited directly in the Sheet while
+  // this page is open, same background-refresh pattern as Accounts.
+  usePolling(load, 5000, [id, token])
 
   const actions = usePipelineActions({ submissions: locations, setSubmissions: setLocations, user, canActAsSpecialist, canActAsQa })
 

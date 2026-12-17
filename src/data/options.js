@@ -12,7 +12,7 @@ export const STEP_LABELS = [
 
 export const TOTAL_STEPS = STEP_LABELS.length
 
-// Suggestions only, not a locked enum — the field stays a free-text input (a timezone we haven't
+// Suggestions only, not a locked enum. The field stays a free-text input (a timezone we haven't
 // listed yet should never be blocked from being typed in).
 export const TIMEZONES = [
   'India Standard Time',
@@ -32,7 +32,7 @@ export const ALL_DAYS = [...WEEKDAYS, 'Saturday', 'Sunday']
 
 export const MARKETS = ['Dental', 'Ophthalmology', 'Physiotherapy', 'Veterinary']
 
-// Fallback seed list, mirrored on the backend (QaChecklistTemplate) — what QA verifies for every
+// Fallback seed list, mirrored on the backend (QaChecklistTemplate): what QA verifies for every
 // account before marking it Completed. The backend's shared, growable template is the real
 // source of truth; this is only used if that hasn't loaded yet.
 export const QA_CHECKLIST_ITEMS = [
@@ -92,7 +92,7 @@ export const WORKFLOW_ACTIONS = [
 
 export const CARD_ASSIGNMENT_OPTIONS = ['Answered Agent', 'Round Robin', 'Enable All']
 
-// Suggestions only, not a locked enum — the field stays a free-text input (a new PMS we haven't
+// Suggestions only, not a locked enum. The field stays a free-text input (a new PMS we haven't
 // worked with yet should never be blocked from being typed in).
 export const PMS_OPTIONS = [
   'Bitwerx',
@@ -129,7 +129,7 @@ const emptyQueueDetail = () => ({
 })
 
 // A location can have several independent ring groups, each with its own SVM/voicemail/queue
-// setup — this is one entry in the repeatable list Step5RingQueue renders.
+// setup. This is one entry in the repeatable list Step5RingQueue renders.
 export const emptyRingGroup = () => ({
   sameConfigAsPrevious: false,
   ringType: '',
@@ -172,6 +172,8 @@ export const initialFormData = {
   callFlow: '',
   afterHoursPhoneTree: '',
   afterHoursCondition: '',
+  additionalPhoneTree: '',
+  additionalCallFlow: '',
   // Step 4
   audioLanguage: '',
   welcomeType: '',
@@ -210,7 +212,7 @@ export const initialFormData = {
   additionalNotes: '',
   pms: '',
   serverAccess: '',
-  // Step 9 — message posted to the POC's own Chat space on submit, editable before sending.
+  // Step 9: message posted to the POC's own Chat space on submit, editable before sending.
   // Not a Submission schema field; the backend reads it once off the create request and discards it.
   pocMessage: '',
 }

@@ -1,5 +1,6 @@
 import RadioGroup from '../ui/RadioGroup'
 import ComboBoxInput from '../ui/ComboBoxInput'
+import PhoneSheetUploadButton from '../../dashboard/PhoneSheetUploadButton'
 import { MARKETS, TIMEZONES } from '../../../data/options'
 
 export default function Step1Account({ data, update }) {
@@ -15,6 +16,8 @@ export default function Step1Account({ data, update }) {
     <div className="section visible">
       <div className="section-title">Account & Location</div>
       <div className="section-sub">Basic information about the client and this specific location.</div>
+
+      <PhoneSheetUploadButton submissionId={data._id} data={data} update={update} />
 
       <div className="g2">
         <div className="field">

@@ -1,4 +1,4 @@
-// Shared by every place that shows a submission as a draggable/viewable pipeline card —
+// Shared by every place that shows a submission as a draggable/viewable pipeline card:
 // Pipeline (the specialist/QA work queue), Accounts, and the group drill-in.
 
 export function formatDate(value) {
@@ -11,7 +11,7 @@ export function normalize(value) {
 }
 
 // Same "who owns this right now" rule the backend enforces (submissionController's
-// stripForeignOwnershipEdits/isInQaDomain) — a location is the specialist's until it reaches QA
+// stripForeignOwnershipEdits/isInQaDomain). A location is the specialist's until it reaches QA
 // (or is paused mid-QA-review), then it's the QA reviewer's. Only that person may drag it.
 export function isInQaDomain(s) {
   const status = normalize(s.configurationStatus)
@@ -30,7 +30,7 @@ export function canDrag(s, isMineFn, userName, userRole) {
 }
 
 // Account Onboarded belongs to whoever is actually working the account right now (specialist
-// while configuring, QA during review) — same rule as everywhere else it's edited.
+// while configuring, QA during review), same rule as everywhere else it's edited.
 export const ACCOUNT_ONBOARDED_OPTIONS = ['', 'Open', 'Closed']
 
 export const COLUMNS = [
@@ -50,10 +50,10 @@ export function columnFor(card) {
   return COLUMNS.find((c) => c.match(card))?.key || 'NOT_STARTED'
 }
 
-// A group's rolled-up configurationStatus (from GET /groups — see groupController's
-// rollupConfigurationStatus) only ever comes back as '', 'In Progress', 'QA' or 'Completed' —
+// A group's rolled-up configurationStatus (from GET /groups, see groupController's
+// rollupConfigurationStatus) only ever comes back as '', 'In Progress', 'QA' or 'Completed',
 // never 'On Hold' on its own, since a group is only ever "in" one stage overall. '' covers both
-// "no locations yet" and "every location is still untouched" — both correctly fall through to
+// "no locations yet" and "every location is still untouched", both correctly fall through to
 // NOT_STARTED below.
 export function columnForGroupStatus(status) {
   const s = normalize(status)
@@ -64,7 +64,7 @@ export function columnForGroupStatus(status) {
 }
 
 // Integration is its own independent 4-stage workflow (see submissionController's needsIntegration/
-// IntegrationBoard) — shared here so both the Integrations overview and a group's integration
+// IntegrationBoard), shared here so both the Integrations overview and a group's integration
 // drill-in (IntegrationGroupDetail) use the exact same column set rather than each defining it.
 export const INTEGRATION_COLUMNS = [
   { key: 'TICKET', label: 'Needle Request (OneApi Cred)', tone: 'neutral', status: 'Needle Request (OneApi Cred)' },
@@ -79,7 +79,7 @@ export function columnForIntegration(card) {
   return match ? match.key : 'TICKET'
 }
 
-// A group's rolled-up integrationStatus (see groupController's rollupIntegrationStatus) — only
+// A group's rolled-up integrationStatus (see groupController's rollupIntegrationStatus), only
 // ever meaningful for a group that needsIntegration; the Integrations overview filters those in
 // before this is ever called, so '' (nothing needs integration) never actually reaches here.
 export function columnForIntegrationGroupStatus(status) {

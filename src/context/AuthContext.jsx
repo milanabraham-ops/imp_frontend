@@ -15,7 +15,7 @@ export { API_URL }
 
 const AuthContext = createContext(null)
 
-// How long before the access token's own 15-minute expiry to proactively renew it — leaves
+// How long before the access token's own 15-minute expiry to proactively renew it. Leaves
 // margin so a slow request or a backgrounded tab waking back up doesn't land in the gap right as
 // the old token expires. Reactive refresh-on-401 (in apiFetch) is the backstop if this timer is
 // ever late.
@@ -41,8 +41,8 @@ export function AuthProvider({ children }) {
     }, PROACTIVE_REFRESH_MS)
   }
 
-  // These two fire regardless of what triggered the refresh — AuthContext's own proactive timer,
-  // or apiFetch reactively retrying some unrelated component's 401 — so this is the one place
+  // These two fire regardless of what triggered the refresh: AuthContext's own proactive timer,
+  // or apiFetch reactively retrying some unrelated component's 401. So this is the one place
   // React state (token/user) gets kept in sync with whichever path actually ran.
   useEffect(() => {
     setOnRefreshed((body) => {
@@ -58,7 +58,7 @@ export function AuthProvider({ children }) {
 
     let cancelled = false
     async function restore() {
-      // No token is held anywhere in storage across a reload by design — this silent refresh is
+      // No token is held anywhere in storage across a reload by design. This silent refresh is
       // what re-establishes a session using the HttpOnly refresh cookie the browser still has.
       const result = await refreshAccessToken()
       if (cancelled) return
@@ -135,7 +135,7 @@ export function AuthProvider({ children }) {
     if (!res.ok) throw new Error(body.error || 'Failed to reset password')
   }
 
-  // Clears local session state synchronously, before firing the server-side invalidation call —
+  // Clears local session state synchronously, before firing the server-side invalidation call.
   // callers immediately navigate away after calling this (see AccountMenu), so user/token need to
   // already be cleared by the time that navigation renders the next page, not after some await.
   // The actual refresh-token invalidation on the server happens in the background either way.
@@ -153,7 +153,7 @@ export function AuthProvider({ children }) {
     }).catch(() => {})
   }
 
-  // The refresh token rotates on every use, including here — changing your password is treated
+  // The refresh token rotates on every use, including here. Changing your password is treated
   // the same as logging in fresh, ending every other session on the account.
   const changePassword = (currentPassword, newPassword) =>
     handleAuthResponse(
@@ -180,6 +180,21 @@ export function AuthProvider({ children }) {
     return body.user
   }
 
+  const setBetaMode = async (betaMode) => {
+    const res = await apiFetch(`${API_URL}/auth/me`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ betaMode }),
+    })
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      throw new Error(body.error || 'Could not update Beta mode')
+    }
+    const body = await res.json()
+    setUser(body.user)
+    return body.user
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -190,6 +205,7 @@ export function AuthProvider({ children }) {
         loginWithGoogle,
         logout,
         updateAvatar,
+        setBetaMode,
         changePassword,
         forgotPassword,
         resetPassword,

@@ -49,6 +49,23 @@ export default function Step3CallFlow({ data, update }) {
           onChange={(e) => update('afterHoursCondition', e.target.value)}
         />
       </div>
+      <div className="field">
+        <label>Additional (Lunch or Holidays) Phone Tree</label>
+        <RadioGroup
+          name="additionalTree"
+          options={PHONE_TREE_OPTIONS}
+          value={data.additionalPhoneTree}
+          onChange={(v) => update('additionalPhoneTree', v)}
+        />
+      </div>
+      <div className="field">
+        <label>Additional (Lunch or Holidays)</label>
+        <textarea
+          value={data.additionalCallFlow}
+          placeholder="Describe any lunch-hour or holiday routing exceptions. Leave blank if none."
+          onChange={(e) => update('additionalCallFlow', e.target.value)}
+        />
+      </div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-// A short, synthesized two-tone "ding" — generated via Web Audio instead of an embedded audio
+// A short, synthesized two-tone "ding", generated via Web Audio instead of an embedded audio
 // file, so there's nothing to bundle or host and no extra network request.
 let sharedContext = null
 
@@ -28,6 +28,6 @@ export function playNotificationSound() {
     tone(1320, 0.16, 0.26)
   } catch {
     // Audio can fail for all sorts of environment reasons (autoplay policy, no audio device,
-    // etc.) — a missed notification sound isn't worth surfacing an error over.
+    // etc.). A missed notification sound isn't worth surfacing an error over.
   }
 }

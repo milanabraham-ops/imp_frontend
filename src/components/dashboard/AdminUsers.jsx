@@ -10,15 +10,17 @@ import ConfirmDialog from '../common/ConfirmDialog'
 import SelectInput from '../common/SelectInput'
 import '../form/form.css'
 
-const ROLES = ['poc', 'specialist', 'qa', 'admin']
-const ROLE_LABELS = { poc: 'POC', specialist: 'Specialist', qa: 'QA', admin: 'Admin' }
+// QA is done by a specialist (merged role, no separate dedicated QA account type, see
+// submissionController's TRACKING_FIELDS_BY_ROLE).
+const ROLES = ['poc', 'specialist', 'admin']
+const ROLE_LABELS = { poc: 'POC', specialist: 'Specialist', admin: 'Admin' }
 
 function formatDate(value) {
   if (!value) return ''
   return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-const BLANK_FORM = { name: '', email: '', role: 'poc', isTestAccount: false, chatUserId: '' }
+const BLANK_FORM = { name: '', email: '', role: 'poc', chatUserId: '' }
 
 // The numeric ID has to be looked up externally (Directory API, People API, or captured from a
 // browser network request while typing an @-mention), there's nothing to validate it against
@@ -226,7 +228,7 @@ export default function AdminUsers() {
           <div className="dash-main-header">
             <div>
               <h1>Manage Access</h1>
-              <p>Add agents and assign roles (POC, Specialist, QA, or Admin) to each account.</p>
+              <p>Add agents and assign roles (POC, Specialist, or Admin) to each account. Specialists also handle QA review.</p>
             </div>
             <div className="dash-main-header-actions">
               <button type="button" className="btn-sm danger" onClick={() => setPurgeOpen(true)}>
@@ -286,14 +288,6 @@ export default function AdminUsers() {
                   value={form.chatUserId}
                   onChange={(e) => setForm((f) => ({ ...f, chatUserId: e.target.value }))}
                 />
-                <label className="show-own-toggle">
-                  <input
-                    type="checkbox"
-                    checked={form.isTestAccount}
-                    onChange={(e) => setForm((f) => ({ ...f, isTestAccount: e.target.checked }))}
-                  />
-                  Test account
-                </label>
                 <button type="submit" className="btn-sm" disabled={adding}>
                   {adding ? 'Adding…' : 'Add Agent'}
                 </button>
@@ -301,10 +295,7 @@ export default function AdminUsers() {
                   Cancel
                 </button>
               </div>
-              <div className="hint">
-                New accounts start with the default password (12345678) and must change it on first login. Test accounts have full
-                functionality but their submissions can be bulk-purged with the button above.
-              </div>
+              <div className="hint">New accounts start with the default password (12345678) and must change it on first login.</div>
             </form>
           )}
 

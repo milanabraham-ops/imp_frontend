@@ -3,7 +3,7 @@ import { API_URL } from '../context/AuthContext'
 import { apiFetch } from '../lib/apiFetch'
 import { PMS_OPTIONS } from '../data/options'
 
-// Shared by the wizard's PMS step and the Integrations board's edit modal — same admin-managed
+// Shared by the wizard's PMS step and the Integrations board's edit modal. Same admin-managed
 // list of per-PMS integration guide links either way, fetched once per mount rather than
 // duplicating the fetch/lookup logic in both places. Matching is case-insensitive since `pms` is
 // a free-text field (ComboBoxInput), not a locked enum.
@@ -33,7 +33,7 @@ export function usePmsDocs() {
   )
 
   // Admin-managed names (added via Settings, with or without a doc URL yet) merged in as dropdown
-  // suggestions alongside the original static list — so registering a new PMS integration in
+  // suggestions alongside the original static list, so registering a new PMS integration in
   // Settings is enough on its own to make it pickable on the form, no code change needed. The
   // static list's own names win on a case-insensitive collision (kept in their original casing).
   const names = useMemo(() => {

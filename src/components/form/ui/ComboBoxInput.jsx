@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { useDropdown } from '../../../hooks/useDropdown'
 import { useDropdownKeyboardNav } from '../../../hooks/useDropdownKeyboardNav'
 
-// A free-text input with a suggestion menu — unlike a native <datalist>, this always shows every
+// A free-text input with a suggestion menu. Unlike a native <datalist>, this always shows every
 // option when opened (browsers filter datalist suggestions against whatever's already typed,
 // which makes picking a different option require clearing the field first), is positioned with
 // plain CSS below the input instead of the browser's own unpredictable popup placement, and is
@@ -59,7 +59,7 @@ export default function ComboBoxInput({ value, onChange, options, placeholder, d
             ))}
           </div>,
           // See SelectInput.jsx for why this portals into .voicestack-form rather than
-          // document.body — that's where the theme's CSS variables are actually defined.
+          // document.body, that's where the theme's CSS variables are actually defined.
           anchorRef.current?.closest('.voicestack-form') || document.body,
         )}
     </div>

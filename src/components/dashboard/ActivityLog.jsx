@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth, API_URL } from '../../context/AuthContext'
 import { apiFetch } from '../../lib/apiFetch'
+import { usePolling } from '../../hooks/usePolling'
 import { useTheme } from '../../context/ThemeContext'
 import Sidebar from '../common/Sidebar'
 import TopUserBar from '../common/TopUserBar'
@@ -39,7 +40,7 @@ export default function ActivityLog() {
   const { user } = useAuth()
   const { theme } = useTheme()
   const [searchParams, setSearchParams] = useSearchParams()
-  // A per-submission (or other target) "view full history" deep link — set once on arrival via
+  // A per-submission (or other target) "view full history" deep link, set once on arrival via
   // ?targetId=&targetType=, e.g. from SubmissionDetailModal's "View full history" button. Not a
   // manually-editable filter control like the ones below, so it's read straight from the URL
   // rather than mirrored into its own local state.
@@ -55,7 +56,7 @@ export default function ActivityLog() {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
 
-  // Any filter change starts back at page 1 — staying on e.g. page 4 of an unfiltered list while
+  // Any filter change starts back at page 1. Staying on e.g. page 4 of an unfiltered list while
   // switching to a filter that only has 1 page of results would just show "no entries" confusingly.
   useEffect(() => {
     setPage(1)
@@ -95,16 +96,12 @@ export default function ActivityLog() {
     [page, buildFilterParams],
   )
 
-  useEffect(() => {
-    load(false)
-    const interval = setInterval(() => load(true), 10000)
-    return () => clearInterval(interval)
-  }, [load])
+  usePolling(load, 10000, [load])
 
   // The list endpoint is capped at PAGE_SIZE per page, so exporting "what's on screen" for real
   // needs the dedicated export endpoint (no page cap, server-side hard limit instead) rather than
   // just serializing `logs`. Downloaded via blob+temporary-link (not a plain <a href>) because this
-  // endpoint requires the Bearer token apiFetch attaches — a bare link wouldn't carry it.
+  // endpoint requires the Bearer token apiFetch attaches, a bare link wouldn't carry it.
   const handleExport = useCallback(async () => {
     setExporting(true)
     try {
@@ -127,7 +124,7 @@ export default function ActivityLog() {
     }
   }, [buildFilterParams])
 
-  // Best-effort human label for the "Showing history for: …" banner — once the filtered logs come
+  // Best-effort human label for the "Showing history for: …" banner. Once the filtered logs come
   // back, every row shares the same denormalized targetLabel, so the first one is representative;
   // falls back to the raw id for the brief window before the first response lands.
   const historyLabel = useMemo(() => logs.find((l) => l.targetLabel)?.targetLabel || targetId, [logs, targetId])
@@ -137,7 +134,7 @@ export default function ActivityLog() {
     setSearchParams({})
   }, [setSearchParams])
 
-  // Search only ever narrows down whichever page is currently loaded — a lightweight refinement
+  // Search only ever narrows down whichever page is currently loaded, a lightweight refinement
   // on top of the real filters above, not a substitute for a full server-side text search across
   // every entry (a bigger feature, not in scope here).
   const filtered = useMemo(() => {
@@ -149,7 +146,7 @@ export default function ActivityLog() {
   }, [logs, search])
 
   // Admin sees everyone's actions, so the actor is worth its own column. Everyone else only ever
-  // sees their own — repeating "you" on every row would just be noise. Except in the targetId
+  // sees their own, repeating "you" on every row would just be noise. Except in the targetId
   // deep-link case: there the whole point is showing every actor who touched this one target, so
   // the column earns its place even for a non-admin viewer.
   const showActor = user?.role === 'admin' || Boolean(targetId)

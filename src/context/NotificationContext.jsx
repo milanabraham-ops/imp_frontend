@@ -3,6 +3,7 @@ import { useAuth, API_URL } from './AuthContext'
 import { apiFetch } from '../lib/apiFetch'
 import { useToast } from './ToastContext'
 import { playNotificationSound } from '../lib/notificationSound'
+import { jitterMs } from '../lib/jitter'
 
 const NotificationContext = createContext(null)
 // Single source of truth for every notification category, everything else below (empty-state
@@ -77,15 +78,17 @@ function submissionLabel(s) {
 // granularity as the other categories so every category can share one path.
 function relevantEvents(submissions, groups, role, userId) {
   const events = mapOf(() => [])
-  const wantsNewRequest = ['specialist', 'qa', 'admin'].includes(role)
-  const wantsQaHandoff = ['qa', 'admin'].includes(role)
+  const wantsNewRequest = ['specialist', 'admin'].includes(role)
+  // QA is done by a specialist (merged role, no separate dedicated QA account type), so they get
+  // the "ready for QA" badge too.
+  const wantsQaHandoff = ['specialist', 'admin'].includes(role)
   const wantsPocHandover = ['poc', 'admin'].includes(role)
   // A POC can't touch a tracking field at all (the backend blocks it), only their edits to the
   // actual setup data ever stamp lastPocEditAt, so whoever's actually configuring/reviewing it
   // (or an admin, who can do either) is the right audience, same as newRequest.
-  const wantsPocEdit = ['specialist', 'qa', 'admin'].includes(role)
+  const wantsPocEdit = ['specialist', 'admin'].includes(role)
   // No specialist/QA split on integrations, anyone but a POC can pick one up.
-  const wantsNewIntegration = ['specialist', 'qa', 'admin'].includes(role)
+  const wantsNewIntegration = ['specialist', 'admin'].includes(role)
   const wantsIntegrationComplete = ['poc', 'admin'].includes(role)
 
   for (const s of submissions) {
@@ -246,7 +249,7 @@ export function NotificationProvider({ children }) {
       // Doubling, capped at a minute, means a block gets maybe a dozen requests while it's active
       // instead of one every 5s for however long it lasts, back to the normal cadence the moment a
       // poll actually succeeds again.
-      const delay = ok ? POLL_MS : Math.min(POLL_MS * 2 ** failures, 60000)
+      const delay = ok ? jitterMs(POLL_MS) : Math.min(POLL_MS * 2 ** failures, 60000)
       timer = setTimeout(poll, delay)
     }
 

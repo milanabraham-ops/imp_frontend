@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth, API_URL } from '../../context/AuthContext'
 import { apiFetch } from '../../lib/apiFetch'
+import { usePolling } from '../../hooks/usePolling'
 import { useTheme } from '../../context/ThemeContext'
 import { useNotifications } from '../../context/NotificationContext'
 import Sidebar from '../common/Sidebar'
@@ -15,11 +16,11 @@ import { INTEGRATION_COLUMNS, columnForIntegration } from './pipelineHelpers'
 import '../form/form.css'
 import './pipelineBoard.css'
 
-// One group's own integration board — same card/column design as the Integrations overview,
+// One group's own integration board, same card/column design as the Integrations overview,
 // scoped to just this group's locations that actually need one (a mixed group can have some
-// locations that never needed integration at all, e.g. CS Voicestack ones — those never show up
+// locations that never needed integration at all, e.g. CS Voicestack ones, those never show up
 // here). Read-only page for group identity itself (rename/add-location/delete all stay on the
-// Configuration side, GroupDetail.jsx) — this is purely the integration workflow for the group.
+// Configuration side, GroupDetail.jsx). This is purely the integration workflow for the group.
 export default function IntegrationGroupDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -59,11 +60,7 @@ export default function IntegrationGroupDetail() {
     [id],
   )
 
-  useEffect(() => {
-    load(false)
-    const interval = setInterval(() => load(true), 5000)
-    return () => clearInterval(interval)
-  }, [load])
+  usePolling(load, 5000, [load])
 
   const actions = useIntegrationActions({ submissions: locations, setSubmissions: setLocations, user, canAct })
 

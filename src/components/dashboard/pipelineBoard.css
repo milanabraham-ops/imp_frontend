@@ -166,7 +166,7 @@
   flex-wrap: wrap;
 }
 /* .you-badge is normally an inline mark trailing straight after text (its own margin-left
-   handles that spacing there) — here it's a peer of .group-badge in a flex row instead, so
+   handles that spacing there). Here it's a peer of .group-badge in a flex row instead, so
    reset its margin (the row's own gap already spaces them) and match .group-badge's sizing so
    the two pills share the same height/baseline instead of the smaller badge looking offset. */
 .voicestack-form .kanban-card-badges .you-badge {
@@ -176,7 +176,7 @@
 }
 
 /* Nudge for a card sitting with nobody actively working it right now (no specialist/QA/
-   integration agent claimed for its current stage) — same pill shape as .group-badge, danger
+   integration agent claimed for its current stage). Same pill shape as .group-badge, danger
    tones so it actually stands out rather than blending in as just another status pill. */
 .voicestack-form .unclaimed-badge, .voicestack-form .sync-issue-badge {
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 20px;

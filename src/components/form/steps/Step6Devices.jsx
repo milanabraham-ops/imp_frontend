@@ -8,13 +8,7 @@ export default function Step6Devices({ data, update }) {
       <div className="section-title">Devices, Agents & Access</div>
       <div className="section-sub">Configure device keys, hot desking, admin access, and card rules.</div>
 
-      <PhoneInfoSheetSection
-        submissionId={data._id}
-        devices={data.phoneSheetDevices || []}
-        agents={data.phoneSheetAgents || []}
-        onDevicesChange={(devices) => update('phoneSheetDevices', devices)}
-        onAgentsChange={(agents) => update('phoneSheetAgents', agents)}
-      />
+      <PhoneInfoSheetSection data={data} update={update} />
       <div className="divider"></div>
 
       <div className="field">

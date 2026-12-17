@@ -4,7 +4,7 @@ import { formatCompact } from './chartTheme'
 const BAR_THICKNESS = 22
 const GAP = 10
 
-// Single-series bar/column chart — one hue throughout (per dataviz: nominal categories like
+// Single-series bar/column chart, one hue throughout (per dataviz: nominal categories like
 // names or time buckets get one color, never a rainbow). `orientation="vertical"` renders a
 // trend-over-time column chart; `"horizontal"` renders a sorted leaderboard.
 export default function BarChart({ data, orientation = 'vertical', color = 'var(--accent)', height = 220, valueSuffix = '', onBarClick }) {

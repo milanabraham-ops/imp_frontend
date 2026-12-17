@@ -6,11 +6,11 @@ function list(value) {
   return Array.isArray(value) && value.length ? value.join(', ') : ''
 }
 
-// This file stays plain JS (no JSX) since it's a .js module, not .jsx — when there's an actual
+// This file stays plain JS (no JSX) since it's a .js module, not .jsx. When there's an actual
 // uploaded file, the summary becomes { text, file } instead of a plain string, and it's up to
 // whichever component renders it (see ReviewFieldValue.jsx, shared by every consumer) to turn
 // that into a real clickable link. Without this, a submitted audio file is only ever reachable
-// by re-opening the whole form in edit mode — reviewers couldn't actually listen to what a POC
+// by re-opening the whole form in edit mode. Reviewers couldn't actually listen to what a POC
 // uploaded from the screens they actually use to review it.
 function audioToggleSummary(type, script, file) {
   if (!type) return ''
@@ -65,12 +65,12 @@ export const RING_GROUP_FIELDS = [
   { label: 'Auto Dial (Queue Only)', get: (g) => g.autoDial },
 ]
 
-// Tracking fields (set by specialist/QA, not part of the form itself) — shown in the read-only
+// Tracking fields (set by specialist/QA, not part of the form itself). Shown in the read-only
 // detail view (SubmissionDetailSections) but deliberately NOT in REVIEW_SECTIONS below: that
 // array is also sliced by index in Step9Review to interleave the Ring Groups section at the
-// right wizard position, and every entry there needs a real `step` for its Edit button — neither
+// right wizard position, and every entry there needs a real `step` for its Edit button, neither
 // of which applies here, since these fields don't exist yet on the form's own review-before-submit screen.
-// Survives the audit log's own retention pruning (see backend/utils/auditLog.js) — kept in sync
+// Survives the audit log's own retention pruning (see backend/utils/auditLog.js). Kept in sync
 // with every logged action against this submission, so "who last touched this, and when" is
 // never lost even once the detailed log entry that produced it has aged out.
 function lastActivitySummary(d) {
@@ -87,7 +87,7 @@ export const STATUS_SECTION = {
     { label: 'Implementation Specialist', get: (d) => d.implementationSpecialist },
     { label: 'QA Agent', get: (d) => d.qaAgent },
     // Only relevant when this location actually has a PMS integration ticket (see
-    // submissionController.js's needsIntegration) — blank for everything else, including every
+    // submissionController.js's needsIntegration), blank for everything else, including every
     // CS Voicestack account, which is always already wired to CareStack directly.
     { label: 'Integration Status', get: (d) => d.integrationStatus },
     { label: 'Integration Agent', get: (d) => d.integrationAgent },

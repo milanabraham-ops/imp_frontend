@@ -18,7 +18,7 @@ function labelPointAt(index, count) {
   return { x: CX + r * Math.cos(angle), y: CY + r * Math.sin(angle) }
 }
 
-// Multi-axis comparison. Two series ("You" vs "Team Average") is the emphasis pattern — one
+// Multi-axis comparison. Two series ("You" vs "Team Average") is the emphasis pattern, one
 // hue for the point, gray for context. Three+ series (admin's top specialists) uses the
 // validated categorical slots, capped at 3 (the all-pairs-safe count for this palette).
 export default function RadarChart({ axes, series, colors, legendLabels }) {

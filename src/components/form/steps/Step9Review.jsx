@@ -34,13 +34,13 @@ function defaultPocMessage(clientName, locationName) {
 
 export default function Step9Review({ data, update, goToStep, isEditMode }) {
   // Ring Groups & Call Queues is step 4 but isn't in REVIEW_SECTIONS since it's a repeatable
-  // list rather than a fixed set of fields — rendered here between Audio (step 3) and
+  // list rather than a fixed set of fields. Rendered here between Audio (step 3) and
   // Devices (step 5) to match the wizard's own step order.
   const before = REVIEW_SECTIONS.slice(0, 4)
   const after = REVIEW_SECTIONS.slice(4)
 
   // Seeds the editable message once the account/location are known and nothing's been typed
-  // yet — never overwrites something the POC already wrote or edited.
+  // yet. Never overwrites something the POC already wrote or edited.
   useEffect(() => {
     if (isEditMode || data.pocMessage) return
     update('pocMessage', defaultPocMessage(data.clientName, data.locationName))

@@ -71,7 +71,7 @@ export default function QAReviewModal({
   const [removeItemError, setRemoveItemError] = useState('')
   // Set right when a completion is actually attempted (confirmSendResult), so the reset-on-close
   // effect below can tell "closed because the save succeeded" apart from "closed/cancelled without
-  // ever trying to save" — only the former should clear the draft; the latter is exactly the case
+  // ever trying to save". Only the former should clear the draft; the latter is exactly the case
   // this whole feature exists to protect.
   const attemptedSendRef = useRef(false)
 
