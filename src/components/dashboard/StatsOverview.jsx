@@ -67,6 +67,9 @@ export default function StatsOverview() {
 
   const isCustomReady = range === 'custom' && !!customStart && !!customEnd
   const rangeQuery = isCustomReady ? `startDate=${customStart}&endDate=${customEnd}` : `range=${range}`
+  // Same isTestData isolation as every other board (Dashboard/Pipeline/Integration/Onboarding),
+  // a beta-mode account sees only its own test stats here too, never blended with real ones.
+  const scopeQuery = user?.betaMode ? '&scope=beta' : ''
 
   const load = useCallback(async () => {
     // Custom is selected but not both dates are picked yet, wait rather than firing a
@@ -75,7 +78,7 @@ export default function StatsOverview() {
     setLoading(true)
     setError('')
     try {
-      const res = await apiFetch(`${API_URL}/stats?${rangeQuery}`)
+      const res = await apiFetch(`${API_URL}/stats?${rangeQuery}${scopeQuery}`)
       if (!res.ok) throw new Error('Failed to load stats')
       const body = await res.json()
       setData(body)
@@ -84,7 +87,7 @@ export default function StatsOverview() {
     } finally {
       setLoading(false)
     }
-  }, [range, isCustomReady, rangeQuery])
+  }, [range, isCustomReady, rangeQuery, scopeQuery])
 
   useEffect(() => {
     load()
@@ -94,7 +97,7 @@ export default function StatsOverview() {
     setExporting(true)
     setError('')
     try {
-      const res = await apiFetch(`${API_URL}/stats/export?${rangeQuery}`)
+      const res = await apiFetch(`${API_URL}/stats/export?${rangeQuery}${scopeQuery}`)
       if (!res.ok) throw new Error('Failed to export stats')
       downloadBlob(await res.blob(), 'stats-export.csv')
     } catch (err) {
@@ -102,7 +105,7 @@ export default function StatsOverview() {
     } finally {
       setExporting(false)
     }
-  }, [rangeQuery])
+  }, [rangeQuery, scopeQuery])
 
   return (
     <div className="voicestack-form dash-shell" data-theme={theme}>

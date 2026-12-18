@@ -191,7 +191,8 @@ export function NotificationProvider({ children }) {
         // the full GET /submissions + GET /groups every board page already polls, this runs
         // globally, once per open tab, independent of whatever page is on screen, so it doesn't
         // need (or want) the full documents those pages fetch for themselves.
-        const res = await apiFetch(`${API_URL}/notifications/feed`)
+        const scopeQuery = user.betaMode ? '?scope=beta' : ''
+        const res = await apiFetch(`${API_URL}/notifications/feed${scopeQuery}`)
         if (cancelled) return
         if (res.ok) {
           ok = true
